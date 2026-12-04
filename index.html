@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<title>线头 · 一次弄懂一个问题</title>
+<meta name="description" content="线头：用 AI 一次弄懂一个具体问题，并把理解沉淀进你自己的知识网络。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex/katex.min.css">
+<style>
+/* 设计概念：一本装订好的研究笔记——靛青墨水写正文，金色线头标出可以继续拉的地方。
+   风格：清爽轻量（借 Japandi 的慢速墨迹晕开）。
+   颜色：纸 #F5F6F8 / 纸面 #FFFFFF / 墨 #1B2030 / 靛青 #2B3F8F / 金线 #B86A0E。
+   字体：标题思源宋体（笔记标题的书面感）；正文 Instrument Sans + 苹方/思源黑体；公式 KaTeX。
+   布局：工具型——可用的界面就是首屏；阅读栏 ≤760px，右侧路径栏，900px 以下堆叠。 */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#F5F6F8,#111318);
+  --surface:light-dark(#FFFFFF,#191C23);
+  --surface-2:light-dark(#EEF0F4,#22262F);
+  --ink:light-dark(#1B2030,#ECEEF3);
+  --mut:light-dark(#5E6678,#A2A9B8);
+  --faint:light-dark(#8A91A1,#757C8B);
+  --line:light-dark(rgba(27,32,48,.09),rgba(255,255,255,.09));
+  --line-2:light-dark(rgba(27,32,48,.16),rgba(255,255,255,.16));
+  --indigo:light-dark(#2B3F8F,#9FB2F5);
+  --indigo-2:light-dark(#22337A,#B7C6FA);
+  --indigo-soft:light-dark(#E7EBF7,#232B47);
+  --on-indigo:light-dark(#FFFFFF,#111318);
+  --thread:light-dark(#B86A0E,#F2B65A);
+  --thread-soft:light-dark(#FBF0DF,#2E2414);
+  --ok:light-dark(#2D7A57,#6FCF9F);--ok-soft:light-dark(#E3F3EA,#183126);
+  --bad:light-dark(#B23A2E,#FF9A8B);--bad-soft:light-dark(#FBE9E6,#3A1F1B);
+  --shadow:light-dark(0 1px 2px hsl(225 30% 30%/.06),none),light-dark(0 6px 16px hsl(225 30% 30%/.06),none),light-dark(0 18px 36px hsl(225 30% 30%/.05),none);
+  --r-in:6px;--r-card:14px;--r-modal:20px;
+  --dur-fast:140ms;--dur-base:200ms;--dur-slow:320ms;
+  --ease-out:cubic-bezier(.23,1,.32,1);--ease-drawer:cubic-bezier(.32,.72,0,1);
+  --sans:"Instrument Sans",-apple-system,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Microsoft YaHei",sans-serif;
+  --serif:"Noto Serif SC","Songti SC","STSong",serif;
+}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:140px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 var(--sans);overflow-x:clip;text-autospace:normal;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.25;margin:0;text-wrap:balance}
+p{text-wrap:pretty}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);padding:9px 16px;min-height:44px;transition:border-color var(--dur-fast) var(--ease-out),background var(--dur-fast) var(--ease-out),transform var(--dur-fast) var(--ease-out)}
+@media (hover:hover) and (pointer:fine){button:hover{border-color:var(--indigo)}}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--indigo) 50%,transparent);outline-offset:2px}
+.pri{background:var(--indigo);color:var(--on-indigo);border-color:var(--indigo);font-weight:600}
+@media (hover:hover) and (pointer:fine){.pri:hover{background:var(--indigo-2);border-color:var(--indigo-2)}}
+.ghost{border-color:transparent;background:transparent;color:var(--mut)}
+textarea,input[type=search],input[type=text],input[type=password],input[type=url],select{width:100%;border:1px solid var(--line-2);border-radius:var(--r-in);padding:10px 12px;background:var(--surface);font-size:16px}
+textarea{resize:vertical;line-height:1.7}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.muted{color:var(--mut)}.small{font-size:13px;line-height:1.6}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.lbl{font-size:13px;color:var(--mut);margin-bottom:8px;font-weight:500}
+.num{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.2s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-height:60px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--serif);font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
+.brand svg{color:var(--indigo)}
+.nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap;align-items:center}
+.nav a{padding:8px 14px;border-radius:999px;color:var(--mut);text-decoration:none;min-height:40px;display:inline-flex;align-items:center;font-weight:500;font-size:15px}
+.nav a.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.nav .gear{min-height:40px;width:40px;padding:0;border-radius:999px;display:inline-grid;place-items:center;border-color:transparent;background:transparent;color:var(--mut)}
+.nav .gear.warn{color:var(--thread)}
+#note{font-size:13px;color:var(--mut)}
+</style>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#learn"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M3 20c5-12 9 2 13-8s6-6 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="5" r="2.6" fill="var(--thread)"/></svg>线头</a>
+  <span id="note" role="status"></span>
+  <nav class="nav"><a href="#learn" data-v="learn">学习</a><a href="#library" data-v="library">知识库</a><a href="#records" data-v="records">学习记录</a>
+    <button class="gear" id="gearB" aria-label="AI 设置" title="AI 设置"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
+</div></header>
+
+<style>
+.start{padding:clamp(36px,7vw,96px) 0 64px;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,5vw,72px);align-items:center}
+.start h1{font-size:clamp(34px,5vw,52px);line-height:1.1;margin-bottom:14px}
+.start .lead{margin:0 0 26px;color:var(--mut);font-size:17px;max-width:34em}
+.askbox{background:var(--surface);border-radius:var(--r-modal);box-shadow:var(--shadow);border:1px solid var(--line);padding:10px;display:grid;gap:8px}
+.askbox textarea{border:0;font-size:18px;padding:12px 14px;min-height:112px;background:transparent;resize:none}
+.askbox textarea:focus-visible{outline:none}
+.askbox:focus-within{border-color:var(--indigo)}
+.askbox .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px 2px 10px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;background:var(--surface);font-size:14px;min-height:38px;text-align:left}
+.chip.thr{background:var(--thread-soft);border-color:color-mix(in srgb,var(--thread) 30%,transparent);color:var(--ink)}
+.chip.thr::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--thread);margin-right:8px;vertical-align:.1em}
+.hero-art{aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.setup{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--thread-soft);font-size:15px}
+@media(max-width:900px){.start{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:260px;order:-1;justify-self:start}}
+@media(max-width:600px){.hero-art{display:none}}
+</style>
+<section id="learn" class="wrap" hidden></section>
+
+<style>
+.pin{position:sticky;top:61px;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 0 10px;margin:0 calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}
+.pin .in{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pin .q{flex:1 1 320px;font-family:var(--serif);font-size:19px;font-weight:600;line-height:1.4}
+.pin .q small{display:block;font-family:var(--sans);font-weight:500;font-size:12px;color:var(--mut);margin-bottom:2px}
+.pin .in button{min-height:38px;padding:6px 14px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;margin-top:8px}
+.crumbs button{min-height:30px;padding:2px 10px;border-radius:999px;font-size:13px;border-color:transparent;background:var(--surface-2)}
+.crumbs button.on{background:var(--indigo-soft);color:var(--indigo);font-weight:600}
+.lgrid{display:grid;grid-template-columns:minmax(0,760px) minmax(0,1fr);gap:48px;padding:32px 0 96px}
+@media(max-width:900px){.lgrid{grid-template-columns:minmax(0,1fr);gap:28px}.pin{position:relative;top:0}}
+.flow{display:grid;gap:28px;align-content:start}
+.ans{display:grid;gap:18px}
+.ans.enter{animation:ink var(--dur-slow) var(--ease-out)}
+@keyframes ink{from{opacity:0;filter:blur(2px);transform:translateY(4px)}}
+.from{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--indigo);background:var(--indigo-soft);border-radius:999px;padding:3px 12px;justify-self:start;max-width:100%}
+.from.t{color:var(--thread);background:var(--thread-soft)}
+.ans h2{font-size:clamp(26px,3.2vw,34px)}
+.rich{font-size:17px;line-height:1.85}
+.rich p{margin:0 0 .9em}.rich p:last-child{margin-bottom:0}
+.rich strong{font-weight:600;color:var(--indigo-2)}
+.mathb{margin:6px 0 18px;padding:16px 18px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto;overflow-y:hidden;text-align:center}
+.mathb .katex-display{margin:0}
+.rich .katex{font-size:1.06em}
+.bridge{display:flex;gap:10px;margin:0;padding:12px 14px;border-radius:12px;background:var(--indigo-soft);color:var(--indigo-2);font-size:15px;line-height:1.7}
+.bridge svg{flex:none;margin-top:4px}
+.sec{display:grid;gap:10px}
+.cpt{border-radius:999px;padding:5px 14px;min-height:38px;font-size:14px;background:var(--surface)}
+.cpt.k{background:var(--ok-soft);border-color:transparent;color:var(--ok)}
+.cpt.o{border-color:var(--indigo);background:var(--indigo-soft)}
+.gloss{padding:14px 16px;border-radius:12px;background:var(--surface);border:1px solid var(--line);display:grid;gap:12px;font-size:15px}
+.thr{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.thr button{display:grid;gap:4px;text-align:left;border-color:color-mix(in srgb,var(--thread) 28%,var(--line));background:var(--surface);border-radius:12px;padding:12px 14px;align-content:start}
+.thr .k{font-size:12px;color:var(--thread);font-weight:600}
+.thr .t{font-size:15px;line-height:1.5}
+.thr button.v{opacity:.6}
+@media (hover:hover) and (pointer:fine){.thr button:hover{border-color:var(--thread);background:var(--thread-soft)}}
+.more{display:flex;gap:8px;background:var(--surface);border:1px solid var(--line-2);border-radius:14px;padding:6px;box-shadow:var(--shadow)}
+.more:focus-within{border-color:var(--indigo)}
+.more input{border:0;background:transparent;flex:1}
+.more input:focus-visible{outline:none}
+.more button{flex:none}
+.rs{border-top:1px solid var(--line);padding-top:28px;display:grid;gap:14px}
+.rs h3{font-size:20px}
+.fb{padding:14px 16px;border-radius:12px;font-size:15px;background:var(--surface);border:1px solid var(--line)}
+.fb .v{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;margin-right:8px}
+.fb.understood .v{background:var(--ok-soft);color:var(--ok)}.fb.partial .v{background:var(--thread-soft);color:var(--thread)}.fb.off .v{background:var(--bad-soft);color:var(--bad)}
+.endbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.sk{display:grid;gap:14px;padding:4px 0}
+.sk i{display:block;height:14px;border-radius:7px;background:var(--surface-2);animation:pulse 1.2s ease-in-out infinite}
+.sk i:nth-child(1){height:30px;width:55%}.sk i:nth-child(3){width:94%}.sk i:nth-child(4){width:82%}.sk i:nth-child(5){width:64%}
+@keyframes pulse{50%{opacity:.45}}
+.sk-note{font-size:13px;color:var(--mut)}
+.err{padding:16px;border-radius:12px;background:var(--bad-soft);color:var(--bad);display:grid;gap:12px}
+.err p{margin:0}
+.rail{display:grid;gap:26px;align-content:start;position:sticky;top:170px}
+@media(max-width:900px){.rail{position:static}}
+.rail h3{font-size:15px;margin-bottom:8px;font-family:var(--sans);font-weight:600}
+.tree{display:grid;gap:2px;border-left:1px solid var(--line-2);padding-left:6px}
+.tree button{text-align:left;border:0;background:transparent;padding:5px 8px;min-height:34px;font-size:14px;border-radius:8px;line-height:1.45}
+.tree button.on{background:var(--indigo-soft);color:var(--indigo);font-weight:600}
+.tree .kd{font-size:11px;color:var(--thread);margin-right:6px}
+.tag{font-size:12px;border-radius:6px;padding:2px 8px;background:var(--surface-2);color:var(--mut);white-space:nowrap}
+.tag.new{background:var(--ok-soft);color:var(--ok)}.tag.up{background:var(--thread-soft);color:var(--thread)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:clamp(20px,3vw,32px);display:grid;gap:18px}
+.chg{border:1px solid var(--line-2);border-radius:12px;padding:14px;display:grid;gap:10px;background:var(--bg)}
+.chg.off{opacity:.5}
+.chg .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chg .h label{display:flex;gap:10px;align-items:center;font-weight:600;flex:1}
+.chg input[type=checkbox]{width:20px;height:20px;accent-color:var(--indigo)}
+.chg select{width:auto;padding:6px 10px}
+</style>
+
+<style>
+.libh{padding:40px 0 10px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.libh h1{font-size:clamp(30px,4vw,42px)}
+.libh .stat{color:var(--mut);margin:6px 0 0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0;align-items:center}
+.filters input{max-width:300px}
+.filters .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.net{position:relative;height:clamp(300px,44vw,440px);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);margin:6px 0 10px;overflow:hidden}
+.net svg{position:absolute;inset:0;width:100%;height:100%}
+.net text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:3px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-bottom:26px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-.05em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding-bottom:96px}
+.tile{border:1px solid var(--line);border-radius:var(--r-card);padding:16px 18px;display:grid;gap:8px;text-align:left;background:var(--surface);align-content:start;box-shadow:var(--shadow)}
+.tile.on{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-soft)}
+.tile h3{font-size:17px;flex:1}
+.tile p{margin:0;font-size:14px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.lv{font-size:12px;border-radius:999px;padding:1px 10px;white-space:nowrap;font-weight:600}
+.lv.seen{background:var(--surface-2);color:var(--mut)}.lv.understood{background:var(--indigo-soft);color:var(--indigo)}.lv.applied{background:var(--thread-soft);color:var(--thread)}
+.detail{margin-bottom:28px;border-color:var(--indigo)}
+.detail h2{font-size:28px;flex:1}
+.lnk{display:flex;gap:8px;flex-wrap:wrap}
+.lnk button{min-height:34px;padding:3px 12px;font-size:14px;border-radius:999px}
+.rec{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);margin-bottom:12px;box-shadow:var(--shadow)}
+.rec summary{padding:18px 20px;cursor:pointer;list-style:none;display:grid;gap:4px}
+.rec summary::-webkit-details-marker{display:none}
+.rec summary b{font-family:var(--serif);font-size:19px}
+.rec .body{padding:0 20px 20px;display:grid;gap:14px}
+.empty{padding:56px 0 96px;display:grid;gap:16px;justify-items:start;max-width:560px}
+.empty p{margin:0}
+</style>
+<section id="library" class="wrap" hidden></section>
+<section id="records" class="wrap" hidden></section>
+
+<style>
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(17,19,24,.42);display:grid;place-items:center;padding:16px;animation:fade var(--dur-base) var(--ease-out)}
+.modal{width:min(520px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--surface);border-radius:var(--r-modal);padding:clamp(20px,4vw,30px);display:grid;gap:16px;box-shadow:0 24px 64px rgba(0,0,0,.25);animation:pop var(--dur-base) var(--ease-out)}
+.modal h2{font-size:24px}
+.field{display:grid;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.hint{font-size:13px;color:var(--mut);margin:0}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.97)}}
+</style>
+<div id="modal"></div>
+
+<script src="katex/katex.min.js" defer></script>
+<script>
+{
+const TOPS=['数学','物理','化学','生物','医学健康','经济金融','计算机','历史','哲学','语言文学','艺术','社会','生活常识','其他'];
+const LV={seen:'接触过',understood:'理解',applied:'能运用'},LVN={seen:1,understood:2,applied:3};
+const KINDS=['为什么','前提','例子','对比','应用','追问'];
+const PRESETS={
+  deepseek:{name:'DeepSeek',base:'https://api.deepseek.com',model:'deepseek-chat',json:true,keyUrl:'https://platform.deepseek.com/api_keys'},
+  openai:{name:'OpenAI',base:'https://api.openai.com/v1',model:'gpt-4o-mini',json:true,keyUrl:'https://platform.openai.com/api-keys'},
+  custom:{name:'其他（兼容 OpenAI 格式）',base:'',model:'',json:false}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'');
+const clone=o=>JSON.parse(JSON.stringify(o));
+const K={kb:'xiantou-kb-v1',draft:'xiantou-draft-v1',ai:'xiantou-ai-v1'};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const S={cards:{},sessions:{},cur:null,sel:null,tag:'',q:'',openRec:null,pos:{},delAsk:false};
+let cfg=ls.get(K.ai,{provider:'deepseek',base:PRESETS.deepseek.base,model:PRESETS.deepseek.model,key:''});
+let lastAct=null,noteT=0;
+const note=(t,ms=2600)=>{$('#note').textContent=t||'';clearTimeout(noteT);if(t&&ms)noteT=setTimeout(()=>{$('#note').textContent=''},ms)};
+
+function load(){const d=ls.get(K.kb,{cards:{},sessions:{}});S.cards=d.cards||{};S.sessions=d.sessions||{};S.cur=ls.get(K.draft,null)}
+function persist(){if(!ls.set(K.kb,{cards:S.cards,sessions:S.sessions}))note('保存失败：浏览器存储空间不足，请先导出备份',0)}
+const saveDraft=()=>ls.set(K.draft,S.cur);
+
+/* ---------- AI ---------- */
+function fixJson(s){return s.replace(/(?<!\\)\\(?=[a-zA-Z]{2,})/g,'\\\\').replace(/(?<!\\)\\(?!["\\\/bfnrtu])/g,'\\\\')}
+function parseJ(t){
+  t=String(t||'').replace(/^```(?:json)?/m,'').replace(/```\s*$/m,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');
+  if(a<0||b<a)throw new Error('AI 返回的内容不是预期的格式，请重试');
+  const s=t.slice(a,b+1);
+  try{return JSON.parse(fixJson(s))}catch(e){try{return JSON.parse(s)}catch(e2){throw new Error('AI 返回的格式有误，请重试')}}
+}
+async function ai(prompt){
+  if(!cfg.key||!cfg.base||!cfg.model){openSettings();throw new Error('先连接一个 AI 服务：在设置里填入 API Key')}
+  const p=PRESETS[cfg.provider]||PRESETS.custom;
+  const body={model:cfg.model,temperature:.4,messages:[{role:'system',content:'你是一个只输出合法 JSON 的学习助手。'},{role:'user',content:prompt}]};
+  if(p.json)body.response_format={type:'json_object'};
+  let r;
+  try{r=await fetch(cfg.base.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},body:JSON.stringify(body)})}
+  catch(e){throw new Error('连不上 AI 服务。请检查网络，或确认接口地址正确且允许网页直接访问。')}
+  if(!r.ok){
+    const m={401:'API Key 无效或已过期，请在设置里检查',402:'账户余额不足，请到服务商处充值',403:'没有权限调用这个模型',404:'接口地址或模型名称不对，请在设置里检查',429:'请求太频繁，稍等片刻再试'}[r.status];
+    throw new Error(m||('AI 服务返回错误（'+r.status+'），请稍后重试'));
+  }
+  const d=await r.json();
+  return parseJ(d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content);
+}
+
+/* ---------- 富文本：段落 + 公式 ---------- */
+function tex(src,disp){
+  if(window.katex){try{return katex.renderToString(src,{displayMode:disp,throwOnError:false,output:'html'})}catch(e){}}
+  return disp?`<code>${esc(src)}</code>`:`<code>${esc(src)}</code>`;
+}
+function inl(t){
+  return String(t).split(/(\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g).map((x,i)=>i%2?tex(x[0]==='$'?x.slice(1,-1):x.slice(2,-2),false):esc(x).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')).join('');
+}
+function rich(s){
+  s=String(s||'');const out=[];const re=/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]/g;let last=0,m;
+  while((m=re.exec(s))){out.push(['t',s.slice(last,m.index)]);out.push(['d',m[1]||m[2]]);last=re.lastIndex}
+  out.push(['t',s.slice(last)]);
+  return out.map(([k,v])=>k==='d'?`<div class="mathb">${tex(v.trim(),true)}</div>`:v.split(/\n+/).filter(x=>x.trim()).map(p=>`<p>${inl(p)}</p>`).join('')).join('');
+}
+
+/* ---------- 提示词 ---------- */
+function grams(s){s=norm(s);const g=new Set();for(let i=0;i<s.length-1;i++)g.add(s.slice(i,i+2));return g}
+function kbBrief(q){
+  const cs=Object.values(S.cards);if(!cs.length)return '（知识库还是空的）';
+  const gq=grams(q);
+  const sc=cs.map(c=>{const g=grams(c.name+c.understanding);let n=0;gq.forEach(x=>{if(g.has(x))n++});return[n,c]});
+  sc.sort((x,y)=>y[0]-x[0]||(y[1].updated||0)-(x[1].updated||0));
+  return sc.slice(0,30).map(([,c])=>`- [${c.id}] ${c.name}（${LV[c.level]}）：${String(c.understanding||'').slice(0,80)}`).join('\n');
+}
+const RULES=`你是"线头"学习网站里的学习向导，目标是帮用户真正弄懂一个具体问题。原则：
+1. 只回答用户真正问的那个点。core 写 4-8 句，分成 2-3 个自然段：先直接给出结论，再讲清楚原因或机制，最后用一个具体的小例子、数字算例或简短推导让人真正弄懂。不要扩展到别的知识点。
+2. 用户知识库里标为"理解/能运用"的内容不要再解释，可以直接借来衔接。
+3. 其它相关知识只能作为"线头"列出（2-3个），绝不展开。
+4. 数学表达：行内公式用 $...$；关键公式单独成段，用 $$...$$ 包裹并前后换行。每个公式后面要用文字说明符号含义，不要用公式代替解释。
+5. JSON 字符串里的反斜杠一律写成两个（例如 "\\\\frac{a}{b}"），段落之间用 \\n\\n 分隔。
+6. 简体中文。只输出一个 JSON 对象，不要任何其它文字或代码块标记。`;
+const ANS=`{"title":"≤14字的小标题","core":"核心回答，4-8句，2-3段","bridge":"一句话衔接（见要求），用不上就给空字符串","used":["借用到的知识库卡片名"],"concepts":[{"name":"答案里出现、用户可能不熟的关键术语，最多3个，跳过用户已理解的","gloss":"一两句释义"}],"threads":[{"label":"≤12字按钮文字","q":"点开后要回答的具体问题","kind":"为什么|前提|例子|对比|应用"}]}`;
+const pathText=()=>S.cur.nodes.map(n=>`- ${n.title}：${String(n.core).replace(/\s+/g,' ').slice(0,220)}`).join('\n');
+
+/* ---------- 学习流程 ---------- */
+function startSession(q){
+  q=q.trim();if(!q){const i=$('#askI');if(i){i.focus();i.placeholder='先写下你想弄懂的问题'}return}
+  S.cur={id:nid(),question:q,nodes:[],at:null,marks:{},restates:[],phase:'start',clarify:null,summary:null,openC:null,created:Date.now()};
+  run(async()=>{
+    const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q)}\n\n用户的问题：「${q}」\n先判断问题是否足够明确：只有当它确实可能指几个差别很大的问题时才澄清，否则直接回答。bridge 用来把答案接到用户已有的知识上。\n输出：{"clarify":null 或 {"ask":"一句话问用户想知道哪方面","options":[{"label":"≤16字","q":"改写后的精确问题"}]},"answer":null 或 ${ANS}}\n二者只能有一个不为 null，options 给 2-4 个。`);
+    if(r.clarify&&r.clarify.options&&r.clarify.options.length){S.cur.clarify=r.clarify;S.cur.phase='clarify'}
+    else addNode(r.answer,null,q);
+  });
+}
+function answerRoot(q){
+  S.cur.question=q;S.cur.phase='start';
+  run(async()=>{const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q)}\n\n用户的问题：「${q}」\nbridge 用来把答案接到用户已有的知识上。\n输出：${ANS}`);addNode(r,null,q)});
+}
+function addNode(a,parent,q,kind){
+  if(!a||!a.core)throw new Error('AI 没有给出答案，请重试');
+  const n={id:nid(),parent,q,kind:kind||'',title:a.title||'回答',core:a.core,bridge:a.bridge||'',used:a.used||[],concepts:(a.concepts||[]).slice(0,3),threads:(a.threads||[]).slice(0,3)};
+  S.cur.nodes.push(n);S.cur.at=n.id;S.cur.phase='explore';S.cur.openC=null;S.cur.fresh=n.id;
+}
+function pull(q,kind){
+  q=String(q||'').trim();if(!q)return;
+  const ex=S.cur.nodes.find(n=>n.q===q);
+  if(ex){S.cur.at=ex.id;S.cur.openC=null;render();return}
+  const parent=S.cur.at,cur=node(parent);
+  run(async()=>{const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q+S.cur.question)}\n\n用户最初的问题（主线）：「${S.cur.question}」\n目前的探索路径：\n${pathText()}\n\n用户正在看「${cur?cur.title:''}」，现在${kind==='追问'?'自己追问':'点开了线头'}：「${q}」\n回答这个问题。bridge 用一句话说明它和主线问题的关系。\n输出：${ANS}`);addNode(r,parent,q,kind)});
+}
+function restate(txt){
+  run(async()=>{const r=await ai(`你是严谨又友善的学习教练。只输出一个 JSON 对象，简体中文；数学用 $...$，JSON 中反斜杠写成两个。\n主线问题：「${S.cur.question}」\n学习中得到的要点：\n${pathText()}\n用户用自己的话复述主线问题的答案：「${txt}」\n判断用户是否真正理解了主线问题。不挑措辞，只看理解是否正确、关键点是否齐全。\n输出：{"verdict":"understood|partial|off","feedback":"2-4句具体反馈：先肯定对的部分，再指出错误或遗漏，必要时给出一句纠正","missing":["遗漏或误解的点，最多3个"]}`);
+    S.cur.restates.push({text:txt,verdict:['understood','partial','off'].includes(r.verdict)?r.verdict:'partial',feedback:r.feedback||'',missing:r.missing||[]});});
+}
+function summarize(){
+  const c=S.cur,visited=new Set(c.nodes.map(n=>n.q));
+  const unexplored=c.nodes.flatMap(n=>n.threads).filter(t=>!visited.has(t.q)).map(t=>`- ${t.label}：${t.q}`).join('\n')||'（无）';
+  const marks=Object.entries(c.marks).map(([k,v])=>`- ${k}：${v==='known'?'用户点了"我懂了"':'用户请求解释过'}`).join('\n')||'（无）';
+  const rs=c.restates.map(r=>`- 「${r.text}」→ ${r.verdict}`).join('\n')||'（用户没有复述）';
+  run(async()=>{const r=await ai(`你在帮用户把一次学习整理进他的个人知识库。只输出一个 JSON 对象，简体中文；JSON 中反斜杠写成两个。\n主线问题：「${c.question}」\n探索路径：\n${c.nodes.map(n=>`- 问：${n.q}｜${n.title}：${String(n.core).replace(/\s+/g,' ').slice(0,300)}`).join('\n')}\n用户复述及评价：\n${rs}\n用户对术语的标记：\n${marks}\n没有点开的线头：\n${unexplored}\n现有知识库卡片（含 id）：\n${kbBrief(c.question+pathText())}\n\n要求：\n- one_line：优先采用用户最后一次复述（可轻微润色），没有复述才自己写，保持口语。\n- changes：对知识库的修改提议，2-6 条。一张卡 = 一个真正弄懂的概念或问题，不要拆得过细。已有同名或同义卡片时用 update 并填 id，把新理解融合进去。\n- understanding：第一人称、用户口吻，1-3 句，写"我"现在的理解；可以含 $...$ 公式。\n- level：只有复述被判为 understood 的核心内容可以是 understood；用户点了"我懂了"的术语可以是 understood；其余为 seen。不要给 applied。\n- links：只连接本次涉及的卡片或已有卡片名。\n- top 必须从 [${TOPS.join('、')}] 中选。\n- open：从没点开的线头里挑最值得下次继续的，最多 3 个。\n输出：{"title":"≤14字","one_line":"","takeaways":["最多3条"],"open":[{"label":"","q":""}],"top":"","sub":"二级标签","changes":[{"op":"new|update","id":"","name":"","top":"","sub":"","understanding":"","level":"seen|understood","links":[{"to":"","rel":"前提|例子|对比|应用|相关"}],"why":"一句话说明为什么提这条"}]}`);
+    r.changes=(r.changes||[]).map(x=>({...x,on:true}));c.summary=r;c.phase='summary';});
+}
+function commit(){
+  const c=S.cur,sm=c.summary;
+  const o=$('#sm1');if(o)sm.one_line=o.value.trim();
+  document.querySelectorAll('[data-u]').forEach(t=>{sm.changes[+t.dataset.u].understanding=t.value.trim()});
+  document.querySelectorAll('[data-l]').forEach(t=>{sm.changes[+t.dataset.l].level=t.value});
+  const now=Date.now(),ids=[];
+  for(const ch of sm.changes.filter(x=>x.on&&x.name)){
+    let card=(ch.op==='update'&&ch.id&&S.cards[ch.id])||Object.values(S.cards).find(k=>norm(k.name)===norm(ch.name));
+    const top=TOPS.includes(ch.top)?ch.top:(TOPS.includes(sm.top)?sm.top:'其他');
+    if(card){
+      card=clone(card);
+      if(ch.understanding&&ch.understanding!==card.understanding){card.history=[{t:now,text:card.understanding},...(card.history||[])].slice(0,6);card.understanding=ch.understanding}
+      if(LVN[ch.level]>LVN[card.level])card.level=ch.level;
+      if(!card.sub&&ch.sub)card.sub=ch.sub;
+    }else card={id:nid(),name:ch.name,top,sub:ch.sub||'',understanding:ch.understanding||'',level:LVN[ch.level]?ch.level:'seen',sources:[],links:[],history:[],created:now};
+    if(!card.sources.includes(c.id))card.sources.push(c.id);
+    (ch.links||[]).forEach(l=>{if(l.to&&norm(l.to)!==norm(card.name)&&!card.links.some(x=>norm(x.to)===norm(l.to)))card.links.push({to:l.to,rel:l.rel||'相关'})});
+    card.updated=now;S.cards[card.id]=card;ids.push(card.id);
+  }
+  S.sessions[c.id]={id:c.id,question:c.question,title:sm.title||c.question.slice(0,14),oneLine:sm.one_line,takeaways:sm.takeaways||[],open:sm.open||[],top:TOPS.includes(sm.top)?sm.top:'其他',sub:sm.sub||'',nodes:c.nodes.map(n=>({id:n.id,parent:n.parent,q:n.q,kind:n.kind,title:n.title,core:n.core})),restates:c.restates,cards:ids,created:c.created};
+  persist();c.phase='done';c.saved=ids.length;saveDraft();render();scrollTo(0,0);
+}
+function run(fn){
+  lastAct=fn;S.cur.busy=true;S.cur.err='';render();
+  fn().then(()=>{S.cur.busy=false;saveDraft();render()}).catch(e=>{S.cur.busy=false;S.cur.err=(e&&e.message)||'出错了，请重试';render()});
+}
+const node=id=>S.cur&&S.cur.nodes.find(n=>n.id===id);
+function chain(id){const a=[];let n=node(id);while(n){a.unshift(n);n=n.parent?node(n.parent):null}return a}
+function depth(n){let d=0;while(n&&n.parent){d++;n=node(n.parent)}return d}
+
+/* ---------- 学习页 ---------- */
+const HERO=`<svg class="hero-art" viewBox="0 0 400 400" role="img" aria-label="一根线头被拉出，连成一张知识网络">
+  <g stroke="var(--line-2)" stroke-width="1.5" fill="none"><path d="M120 250L190 170L280 200L250 300L150 320Z"/><path d="M190 170L250 300M120 250L280 200M190 170L230 90L310 120L280 200"/><path d="M230 90L120 250"/></g>
+  <g fill="var(--surface)" stroke="var(--indigo)" stroke-width="2"><circle cx="120" cy="250" r="13"/><circle cx="190" cy="170" r="17"/><circle cx="280" cy="200" r="14"/><circle cx="250" cy="300" r="11"/><circle cx="150" cy="320" r="9"/><circle cx="230" cy="90" r="10"/><circle cx="310" cy="120" r="8"/></g>
+  <g fill="var(--indigo)"><circle cx="190" cy="170" r="7"/><circle cx="280" cy="200" r="5"/><circle cx="120" cy="250" r="5"/></g>
+  <path d="M150 320C120 360 70 330 60 300S40 230 30 220" fill="none" stroke="var(--thread)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 0"/>
+  <circle cx="30" cy="220" r="7" fill="var(--thread)"/>
+</svg>`;
+function renderStart(){
+  const opens=Object.values(S.sessions).sort((a,b)=>b.created-a.created).slice(0,4).flatMap(s=>(s.open||[]).map(o=>({...o,from:s.title}))).slice(0,6);
+  const ex=['为什么做回归时要控制变量？','复利和单利到底差在哪？','为什么冬天呼出的气是白的？','贝叶斯定理在说什么？'];
+  return `<div class="start"><div>
+  <h1>今天想弄懂什么？</h1>
+  <p class="lead">一次只弄懂一个问题。描述不清楚也没关系，我会先帮你把问题问准；答案围绕你问的那一点讲透，其余留成线头，想拉哪根就拉哪根。</p>
+  <form class="askbox" id="askF"><label for="askI" class="lbl" style="position:absolute;left:-9999px">你的问题</label><textarea id="askI" rows="3" placeholder="比如：为什么做回归时要控制变量？"></textarea>
+    <div class="bar"><span class="muted small">Ctrl / ⌘ + Enter 提交</span><button class="pri" type="submit">开始弄懂它</button></div></form>
+  ${!cfg.key?`<div class="setup"><span>还没连接 AI。填入 DeepSeek 等服务的 API Key 后就能开始。</span><button id="setupB">连接 AI</button></div>`:''}
+  ${opens.length?`<div style="margin-top:28px"><div class="lbl">上次留下的线头</div><div class="row">${opens.map(o=>`<button class="chip thr" data-ask="${esc(o.q)}" title="来自：${esc(o.from)}">${esc(o.label||o.q)}</button>`).join('')}</div></div>`:''}
+  <div style="margin-top:24px"><div class="lbl">或者试试</div><div class="row">${ex.map(e=>`<button class="chip" data-ask="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+  </div>${HERO}</div>`;
+}
+const BRIDGE_ICON=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M2 3v4a4 4 0 0 0 4 4h8M11 8l3 3-3 3"/></svg>`;
+function renderNode(n){
+  const c=S.cur,root=!n.parent,all=new Set(c.nodes.map(x=>x.q));
+  const oc=c.openC&&n.concepts.find(x=>x.name===c.openC);
+  const fresh=c.fresh===n.id;c.fresh=null;
+  return `<article class="ans${fresh?' enter':''}">
+    <span class="from${root?'':' t'}">${root?'主线':esc(n.kind||'线头')+' · '+esc(n.q.length>40?n.q.slice(0,40)+'…':n.q)}</span>
+    <h2>${inl(n.title)}</h2>
+    <div class="rich">${rich(n.core)}</div>
+    ${n.bridge?`<p class="bridge">${BRIDGE_ICON}<span>${inl(n.bridge)}</span></p>`:''}
+    ${n.used.length?`<div class="small muted">借用了你知识库里的：${n.used.map(esc).join('、')}</div>`:''}
+    ${n.concepts.length?`<div class="sec"><div class="lbl" style="margin:0">关键术语 · 点一下标记懂不懂</div><div class="row">${n.concepts.map(x=>{const m=c.marks[x.name];return `<button class="cpt ${m==='known'?'k':''} ${c.openC===x.name?'o':''}" data-c="${esc(x.name)}" aria-expanded="${c.openC===x.name}">${m==='known'?'✓ ':''}${inl(x.name)}</button>`}).join('')}</div>
+      ${oc?`<div class="gloss"><div><b>${inl(oc.name)}</b>：${inl(oc.gloss)}</div><div class="row"><button data-known="${esc(oc.name)}">我懂了</button><button data-explain="${esc(oc.name)}">不太懂，展开讲讲</button></div></div>`:''}</div>`:''}
+    ${n.threads.length?`<div class="sec"><div class="lbl" style="margin:0">可以继续拉的线头</div><div class="thr">${n.threads.map(t=>`<button class="${all.has(t.q)?'v':''}" data-pull="${esc(t.q)}"><span class="k">${esc(KINDS.includes(t.kind)?t.kind:'相关')}${all.has(t.q)?' · 看过':''}</span><span class="t">${inl(t.label||t.q)}</span></button>`).join('')}</div></div>`:''}
+    <form class="more" id="moreF"><label for="moreI" style="position:absolute;left:-9999px">追问</label><input type="text" id="moreI" placeholder="就这里，我还想问…" autocomplete="off"><button class="pri" type="submit">追问</button></form>
+  </article>`;
+}
+function renderSummary(){
+  const sm=S.cur.summary;
+  return `<div class="panel"><span class="from">学习总结</span><h2>${inl(sm.title||'这次学到的')}</h2>
+  <div class="field"><label for="sm1">一句话答案（你的版本，可以修改）</label><textarea id="sm1" rows="2">${esc(sm.one_line)}</textarea></div>
+  ${(sm.takeaways||[]).length?`<div><div class="lbl">要点</div><ul style="margin:0;padding-left:20px">${sm.takeaways.map(t=>`<li>${inl(t)}</li>`).join('')}</ul></div>`:''}
+  <div><h3 style="font-size:19px;margin-bottom:4px">建议写入知识库的变更</h3><p class="hint" style="margin-bottom:12px">AI 只负责提议。取消勾选、改写理解、调整程度后再确认。</p>
+  <div style="display:grid;gap:10px">${sm.changes.map((ch,i)=>{const ex=(ch.op==='update'&&ch.id&&S.cards[ch.id])||Object.values(S.cards).find(k=>norm(k.name)===norm(ch.name));return `<div class="chg ${ch.on?'':'off'}">
+    <div class="h"><label><input type="checkbox" data-on="${i}" ${ch.on?'checked':''}><span class="tag ${ex?'up':'new'}">${ex?'更新':'新增'}</span>${esc(ch.name)}</label>
+    <select data-l="${i}" aria-label="理解程度">${['seen','understood','applied'].map(l=>`<option value="${l}" ${ch.level===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div>
+    ${ex?`<div class="small muted">原来的理解：${inl(ex.understanding)}</div>`:''}
+    <textarea data-u="${i}" rows="2" aria-label="我的理解">${esc(ch.understanding)}</textarea>
+    <div class="small muted">${esc(ch.why||'')}${(ch.links||[]).length?' · 连接到：'+ch.links.map(l=>esc(l.rel+' '+l.to)).join('、'):''}</div></div>`}).join('')}</div></div>
+  ${(sm.open||[]).length?`<div><div class="lbl">留给下次的线头</div><div class="row">${sm.open.map(o=>`<span class="chip thr">${esc(o.label||o.q)}</span>`).join('')}</div></div>`:''}
+  <div class="endbar"><button class="ghost" id="backX">回去继续学</button><button class="pri" id="commit">确认写入知识库</button></div></div>`;
+}
+function renderLearn(){
+  const el=$('#learn'),c=S.cur;
+  if(!c||(c.phase==='start'&&!c.busy&&!c.err&&!c.nodes.length)){el.innerHTML=renderStart();return}
+  const at=c.at?node(c.at):null,ch=at?chain(at.id):[];
+  let main='';
+  if(c.busy)main=`<div class="sk" aria-busy="true" aria-label="正在思考"><i></i><i></i><i></i><i></i><i></i><span class="sk-note">正在思考…</span></div>`;
+  else if(c.err)main=`<div class="err" role="alert"><p>${esc(c.err)}</p><div class="row"><button class="pri" id="retry">重试</button>${!cfg.key?'<button id="setupB">打开设置</button>':''}</div></div>${at&&c.phase==='explore'?renderNode(at):''}`;
+  else if(c.phase==='clarify')main=`<div class="panel"><span class="from">先把问题问准</span><h2>${inl(c.clarify.ask)}</h2><div class="thr">${c.clarify.options.map(o=>`<button data-root="${esc(o.q)}"><span class="t" style="font-weight:600">${inl(o.label)}</span><span class="small muted">${inl(o.q)}</span></button>`).join('')}</div><div><button class="ghost" data-root="${esc(c.question)}">就按我原来的问法回答</button></div></div>`;
+  else if(c.phase==='explore'&&at)main=renderNode(at)+`<section class="rs"><h3>弄懂了吗？用自己的话说说主线问题的答案</h3>
+      ${c.restates.map(r=>`<div class="fb ${esc(r.verdict)}"><div class="small muted">你说：${esc(r.text)}</div><div style="margin-top:8px"><span class="v">${r.verdict==='understood'?'理解到位':r.verdict==='off'?'有误解':'差一点'}</span>${inl(r.feedback)}</div>${(r.missing||[]).length?`<div class="small" style="margin-top:8px">还缺：${r.missing.map(inl).join('；')}</div>`:''}</div>`).join('')}
+      <label for="rsI" style="position:absolute;left:-9999px">复述</label><textarea id="rsI" rows="3" placeholder="不用照搬上面的话，说出你自己的理解就好"></textarea>
+      <div class="endbar"><button id="rsB">请 AI 检查我的理解</button><button class="pri" id="endB">结束，整理进知识库</button></div></section>`;
+  else if(c.phase==='summary')main=renderSummary();
+  else if(c.phase==='done')main=`<div class="panel"><span class="from">已写入</span><h2>知识库更新了 <span class="num">${c.saved}</span> 张卡</h2><div class="rich">${rich(c.summary.one_line)}</div><div class="row"><a href="#library"><button class="pri">去知识库看看</button></a><button id="newB">开始新问题</button></div></div>`;
+  const rail=c.nodes.length?`<aside class="rail"><div><h3>这次走过的路</h3><div class="tree">${c.nodes.map(n=>`<button class="${n.id===c.at&&c.phase==='explore'?'on':''}" data-go="${n.id}" style="padding-left:${8+depth(n)*14}px">${depth(n)?`<span class="kd">${esc(n.kind||'线头')}</span>`:''}${esc(n.title)}</button>`).join('')}</div></div>
+    ${Object.keys(c.marks).length?`<div><h3>术语标记</h3><div class="row">${Object.entries(c.marks).map(([k,v])=>`<span class="tag ${v==='known'?'new':'up'}">${v==='known'?'✓ ':'? '}${esc(k)}</span>`).join('')}</div></div>`:''}
+    <div class="small muted num">复述 ${c.restates.length} 次${c.restates.some(r=>r.verdict==='understood')?' · 已通过':''}</div></aside>`:'';
+  el.innerHTML=`<div class="pin"><div class="in"><div class="q"><small>你最初的问题</small>${esc(c.question)}</div>
+    ${c.phase==='explore'&&at&&at.parent&&!c.busy?`<button id="mainB">回到主线</button>`:''}${c.phase!=='done'?`<button class="ghost" id="quit">放弃这次</button>`:''}</div>
+    ${c.phase==='explore'&&ch.length>1?`<nav class="crumbs" aria-label="探索路径">${ch.map((n,i)=>`${i?'<span class="muted" aria-hidden="true">›</span>':''}<button class="${n.id===c.at?'on':''}" data-go="${n.id}">${esc(n.title)}</button>`).join('')}</nav>`:''}</div>
+    <div class="lgrid"><div class="flow">${main}</div>${rail}</div>`;
+}
+
+/* ---------- 知识库 ---------- */
+function edges(){
+  const by={};Object.values(S.cards).forEach(c=>by[norm(c.name)]=c);const E=new Map();
+  Object.values(S.cards).forEach(c=>(c.links||[]).forEach(l=>{const t=by[norm(l.to)];if(t&&t.id!==c.id){const k=[c.id,t.id].sort().join('|');if(!E.has(k))E.set(k,[c.id,t.id])}}));
+  return [...E.values()];
+}
+function layout(ids,E){
+  const P=S.pos;ids.forEach(id=>{if(!P[id])P[id]={x:Math.random()*2-1,y:Math.random()*2-1}});
+  for(let it=0;it<220;it++){
+    const F={};ids.forEach(id=>F[id]={x:-P[id].x*.02,y:-P[id].y*.02});
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){const a=P[ids[i]],b=P[ids[j]];const dx=a.x-b.x,dy=a.y-b.y,d2=Math.max(dx*dx+dy*dy,.003),f=.012/d2,d=Math.sqrt(d2);F[ids[i]].x+=dx/d*f;F[ids[i]].y+=dy/d*f;F[ids[j]].x-=dx/d*f;F[ids[j]].y-=dy/d*f}
+    E.forEach(([s,t])=>{const a=P[s],b=P[t],dx=b.x-a.x,dy=b.y-a.y,d=Math.sqrt(dx*dx+dy*dy)||.01,f=(d-.45)*.08;F[s].x+=dx/d*f;F[s].y+=dy/d*f;F[t].x-=dx/d*f;F[t].y-=dy/d*f});
+    ids.forEach(id=>{P[id].x+=Math.max(-.05,Math.min(.05,F[id].x));P[id].y+=Math.max(-.05,Math.min(.05,F[id].y))});
+  }
+}
+let netRO=null;
+function drawNet(cards){
+  const s=$('#netS');if(!s)return;const ids=cards.map(c=>c.id),idset=new Set(ids),E=edges().filter(([a,b])=>idset.has(a)&&idset.has(b));
+  layout(ids,E);
+  const col={seen:'var(--faint)',understood:'var(--indigo)',applied:'var(--thread)'};
+  const draw=()=>{
+    const W=s.clientWidth,H=s.clientHeight;if(!W)return;const P=S.pos;
+    let mx=.01,my=.01;ids.forEach(id=>{mx=Math.max(mx,Math.abs(P[id].x));my=Math.max(my,Math.abs(P[id].y))});
+    const X=id=>W/2+P[id].x/mx*(W/2-70),Y=id=>H/2+P[id].y/my*(H/2-44);
+    const hl=S.sel?new Set(E.filter(e=>e.includes(S.sel)).flat()):null;
+    s.innerHTML=E.map(([a,b])=>{const on=hl&&hl.has(a)&&hl.has(b)&&(a===S.sel||b===S.sel);return `<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${on?'var(--indigo)':'var(--line-2)'}" stroke-width="${on?2:1.5}"/>`}).join('')+
+      cards.map(c=>{const r=7+Math.min((c.sources||[]).length,4)*2,on=S.sel===c.id,dim=hl&&!hl.has(c.id)&&!on,nm=c.name.length>9?c.name.slice(0,8)+'…':c.name;
+        return `<g data-sel="${c.id}" style="cursor:pointer" opacity="${dim?.35:1}"><circle cx="${X(c.id)}" cy="${Y(c.id)}" r="${r+(on?3:0)}" fill="${col[c.level]||col.seen}" stroke="var(--surface)" stroke-width="2.5"/>${W>520||on?`<text x="${X(c.id)}" y="${Y(c.id)+r+16}" text-anchor="middle" font-weight="${on?700:400}">${esc(nm)}</text>`:''}<title>${esc(c.name)}</title></g>`}).join('');
+  };
+  if(netRO)netRO.disconnect();netRO=new ResizeObserver(draw);netRO.observe(s);draw();
+}
+function renderLibrary(){
+  const el=$('#library'),all=Object.values(S.cards);
+  const tools=`<div class="row"><button id="expB">导出备份</button><label class="chip" style="cursor:pointer;min-height:44px;display:inline-flex;align-items:center;border-radius:10px;padding:9px 16px">导入备份<input type="file" id="impI" accept="application/json,.json" style="position:absolute;left:-9999px"></label></div>`;
+  if(!all.length){el.innerHTML=`<div class="libh"><div><h1>我的知识库</h1></div>${tools}</div><div class="empty"><p class="muted">还没有卡片。完成一次学习对话并确认写入后，这里会长出第一张卡；之后每次学习都会让它们连得更密。</p><a href="#learn"><button class="pri">去学习</button></a></div>`;return}
+  const q=norm(S.q),cards=all.filter(c=>(!S.tag||c.top===S.tag)&&(!q||norm(c.name+c.understanding+c.sub).includes(q))).sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const tops={};all.forEach(c=>tops[c.top]=(tops[c.top]||0)+1);const sel=S.sel&&S.cards[S.sel];
+  const by={};all.forEach(c=>by[norm(c.name)]=c);
+  const back=sel?all.filter(c=>c.id!==sel.id&&(c.links||[]).some(l=>norm(l.to)===norm(sel.name))):[];
+  el.innerHTML=`<div class="libh"><div><h1>我的知识库</h1><p class="stat num">${all.length} 张卡 · ${edges().length} 条连接 · ${Object.keys(S.sessions).length} 次学习</p></div>${tools}</div>
+  <div class="filters"><input type="search" id="libQ" placeholder="搜索概念或理解…" value="${esc(S.q)}" aria-label="搜索"><button class="chip ${S.tag?'':'on'}" data-tag="">全部</button>${Object.entries(tops).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<button class="chip ${S.tag===t?'on':''}" data-tag="${esc(t)}">${esc(t)} <span class="num">${n}</span></button>`).join('')}</div>
+  <div class="net"><svg id="netS" role="img" aria-label="知识网络图：圆点是卡片，连线是它们之间的关系"></svg></div>
+  <div class="legend"><span><i style="background:var(--faint)"></i>接触过</span><span><i style="background:var(--indigo)"></i>理解</span><span><i style="background:var(--thread)"></i>能运用</span><span>圆越大，在学习中出现得越多</span></div>
+  ${sel?`<div class="panel detail"><div class="row"><h2>${esc(sel.name)}</h2><button class="ghost" id="closeD">关闭</button></div>
+    <div class="row"><span class="tag">${esc(sel.top)}${sel.sub?' · '+esc(sel.sub):''}</span><label class="small muted" for="dLv">理解程度</label><select id="dLv" style="width:auto">${['seen','understood','applied'].map(l=>`<option value="${l}" ${sel.level===l?'selected':''}>${LV[l]}</option>`).join('')}</select></div>
+    <div class="rich" style="font-size:16px">${rich(sel.understanding)}</div>
+    <div class="field"><label for="dU">修改我的理解</label><textarea id="dU" rows="3">${esc(sel.understanding)}</textarea></div>
+    ${(sel.history||[]).length?`<details><summary class="small muted" style="cursor:pointer">理解的变化（${sel.history.length}）</summary>${sel.history.map(h=>`<p class="small muted">${new Date(h.t).toLocaleDateString('zh-CN')}：${inl(h.text)}</p>`).join('')}</details>`:''}
+    ${(sel.links||[]).length||back.length?`<div><div class="lbl">连接</div><div class="lnk">${(sel.links||[]).map(l=>{const t=by[norm(l.to)];return `<button ${t?`data-sel="${t.id}"`:'disabled'}>${esc(l.rel)} · ${esc(l.to)}</button>`}).join('')}${back.map(b=>`<button data-sel="${b.id}">被引用 · ${esc(b.name)}</button>`).join('')}</div></div>`:''}
+    <div><div class="lbl">来自这些学习</div><div class="lnk">${(sel.sources||[]).map(id=>S.sessions[id]?`<button data-rec="${id}">${esc(S.sessions[id].title)}</button>`:'').join('')||'<span class="small muted">无</span>'}</div></div>
+    <div class="endbar">${S.delAsk?`<span class="small" style="color:var(--bad)">删除后无法恢复</span><button id="delN" class="ghost">取消</button><button id="delY" style="color:var(--bad);border-color:var(--bad)">确认删除</button>`:`<button class="ghost" id="delA">删除这张卡</button>`}<button class="pri" id="saveD">保存修改</button></div></div>`:''}
+  <div class="grid">${cards.map(c=>`<button class="tile ${S.sel===c.id?'on':''}" data-sel="${c.id}"><div class="row"><h3>${esc(c.name)}</h3><span class="lv ${esc(c.level)}">${LV[c.level]||''}</span></div><span class="small muted">${esc(c.top)}${c.sub?' · '+esc(c.sub):''} · 来自 <span class="num">${(c.sources||[]).length}</span> 次学习</span><p>${esc(String(c.understanding||'').replace(/\$+/g,''))}</p></button>`).join('')||'<p class="muted">没有匹配的卡片</p>'}</div>`;
+  drawNet(cards);
+}
+function renderRecords(){
+  const el=$('#records'),ss=Object.values(S.sessions).sort((a,b)=>b.created-a.created);
+  el.innerHTML=`<div class="libh"><div><h1>学习记录</h1><p class="stat">每一次弄懂一个问题的过程</p></div></div>
+  ${ss.length?`<div style="padding:16px 0 96px">${ss.map(s=>`<details class="rec" id="r-${s.id}" ${S.openRec===s.id?'open':''}><summary><span class="small muted">${new Date(s.created).toLocaleDateString('zh-CN')} · ${esc(s.top)}${s.sub?' · '+esc(s.sub):''}</span><b>${esc(s.title)}</b><span class="muted">${inl(s.oneLine)}</span></summary>
+    <div class="body"><div><div class="lbl">原问题</div>${esc(s.question)}</div>
+    ${(s.takeaways||[]).length?`<ul style="margin:0;padding-left:20px">${s.takeaways.map(t=>`<li>${inl(t)}</li>`).join('')}</ul>`:''}
+    <details><summary class="lbl" style="cursor:pointer">走过的路（${(s.nodes||[]).length} 步）</summary>${(s.nodes||[]).map(n=>`<div style="padding-left:${n.parent?18:0}px;margin-top:12px"><b>${inl(n.title)}</b><div class="rich" style="font-size:15px">${rich(n.core)}</div></div>`).join('')}</details>
+    ${(s.cards||[]).filter(id=>S.cards[id]).length?`<div><div class="lbl">写入的卡片</div><div class="lnk">${s.cards.filter(id=>S.cards[id]).map(id=>`<button data-card="${id}">${esc(S.cards[id].name)}</button>`).join('')}</div></div>`:''}
+    ${(s.open||[]).length?`<div><div class="lbl">留下的线头</div><div class="row">${s.open.map(o=>`<button class="chip thr" data-ask="${esc(o.q)}">${esc(o.label||o.q)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')}</div>`:`<div class="empty"><p class="muted">还没有学习记录。</p><a href="#learn"><button class="pri">去学习</button></a></div>`}`;
+}
+
+/* ---------- 设置 ---------- */
+function openSettings(){
+  const p=cfg.provider||'deepseek';
+  $('#modal').innerHTML=`<div class="modal-bg" id="mbg"><form class="modal" id="setF" role="dialog" aria-modal="true" aria-labelledby="setT">
+    <h2 id="setT">连接 AI</h2>
+    <p class="hint">线头直接从你的浏览器调用 AI 服务。API Key 只保存在这个浏览器里，只会发送给下面填写的接口地址。</p>
+    <div class="field"><label for="sP">服务商</label><select id="sP">${Object.entries(PRESETS).map(([k,v])=>`<option value="${k}" ${p===k?'selected':''}>${v.name}</option>`).join('')}</select></div>
+    <div class="field"><label for="sB">接口地址</label><input type="url" id="sB" value="${esc(cfg.base)}" placeholder="https://api.example.com/v1" autocomplete="off"></div>
+    <div class="field"><label for="sM">模型</label><input type="text" id="sM" value="${esc(cfg.model)}" placeholder="模型名称" autocomplete="off"></div>
+    <div class="field"><label for="sK">API Key</label><input type="password" id="sK" value="${esc(cfg.key)}" placeholder="sk-…" autocomplete="off"><p class="hint" id="kHint">${PRESETS[p].keyUrl?`没有 Key？到 <a href="${PRESETS[p].keyUrl}" target="_blank" rel="noopener">${PRESETS[p].name} 开放平台</a> 创建一个。`:'填写该服务提供的 Key。'}</p></div>
+    <p class="hint" id="sMsg" role="status"></p>
+    <div class="endbar"><button type="button" class="ghost" id="sX">取消</button><button type="button" id="sT">测试连接</button><button class="pri" type="submit">保存</button></div>
+  </form></div>`;
+  setTimeout(()=>{const k=$('#sK');k&&k.focus()},50);
+}
+function readSettings(){return{provider:$('#sP').value,base:$('#sB').value.trim(),model:$('#sM').value.trim(),key:$('#sK').value.trim()}}
+const closeSettings=()=>{$('#modal').innerHTML='';updGear()};
+const updGear=()=>$('#gearB').classList.toggle('warn',!cfg.key);
+
+/* ---------- 路由与事件 ---------- */
+function view(){const h=location.hash.slice(1);return['learn','library','records'].includes(h)?h:'learn'}
+function render(){const v=view();if(v==='learn')renderLearn();else if(v==='library')renderLibrary();else renderRecords()}
+function route(){const v=view();['learn','library','records'].forEach(x=>{$('#'+x).hidden=x!==v});document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+
+document.addEventListener('submit',e=>{
+  const id=e.target.id;if(!['askF','moreF','setF'].includes(id))return;e.preventDefault();
+  if(id==='askF')startSession($('#askI').value);
+  if(id==='moreF'){const v=$('#moreI').value.trim();if(!v){$('#moreI').focus();return}pull(v,'追问')}
+  if(id==='setF'){const n=readSettings();if(!n.base||!n.model||!n.key){$('#sMsg').textContent='接口地址、模型和 API Key 都需要填写';return}cfg=n;ls.set(K.ai,cfg);closeSettings();note('已保存 AI 设置');render()}
+});
+document.addEventListener('keydown',e=>{
+  if((e.target.id==='askI'||e.target.id==='rsI')&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)){e.preventDefault();e.target.id==='askI'?startSession(e.target.value):$('#rsB').click()}
+  if(e.key==='Escape'&&$('#mbg'))closeSettings();
+});
+document.addEventListener('input',e=>{if(e.target.id==='libQ'){S.q=e.target.value;const p=e.target.selectionStart;renderLibrary();const i=$('#libQ');i.focus();i.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.on!==undefined&&S.cur&&S.cur.summary){S.cur.summary.changes[+t.dataset.on].on=t.checked;t.closest('.chg').classList.toggle('off',!t.checked)}
+  if(t.id==='sP'){const p=PRESETS[t.value];if(p.base){$('#sB').value=p.base;$('#sM').value=p.model}$('#kHint').innerHTML=p.keyUrl?`没有 Key？到 <a href="${p.keyUrl}" target="_blank" rel="noopener">${p.name} 开放平台</a> 创建一个。`:'填写该服务提供的 Key。'}
+  if(t.id==='impI'&&t.files[0]){const f=t.files[0];f.text().then(txt=>{const d=JSON.parse(txt);if(!d||typeof d.cards!=='object')throw 0;let n=0;Object.values(d.cards).forEach(c=>{if(c&&c.id&&c.name){S.cards[c.id]=c;n++}});Object.values(d.sessions||{}).forEach(s=>{if(s&&s.id)S.sessions[s.id]=s});persist();note('已导入 '+n+' 张卡');renderLibrary()}).catch(()=>note('导入失败：文件不是线头的备份格式'))}
+});
+document.addEventListener('click',e=>{
+  if(e.target.id==='mbg'){closeSettings();return}
+  const b=e.target.closest('button,g[data-sel]');if(!b)return;const d=b.dataset,c=S.cur;
+  if(d.ask){if(view()!=='learn')location.hash='learn';startSession(d.ask);return}
+  if(d.root){answerRoot(d.root);return}
+  if(d.pull){pull(d.pull,'');return}
+  if(d.go){c.at=d.go;c.openC=null;c.phase='explore';c.err='';saveDraft();render();return}
+  if(d.c){c.openC=c.openC===d.c?null:d.c;render();return}
+  if(d.known){c.marks[d.known]='known';c.openC=null;saveDraft();render();return}
+  if(d.explain){c.marks[d.explain]='asked';c.openC=null;pull(`「${d.explain}」是什么意思？在这个问题里它起什么作用？`,'术语');return}
+  if(d.sel){S.sel=S.sel===d.sel?null:d.sel;S.delAsk=false;renderLibrary();const dt=$('.detail');if(S.sel&&dt)dt.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(d.rec){S.openRec=d.rec;location.hash='records';setTimeout(()=>{const r=document.getElementById('r-'+d.rec);r&&r.scrollIntoView({block:'start'})},30);return}
+  if(d.card){S.sel=d.card;location.hash='library';return}
+  if(d.tag!==undefined){S.tag=d.tag;renderLibrary();return}
+  switch(b.id){
+    case 'gearB':case 'setupB':openSettings();break;
+    case 'sX':closeSettings();break;
+    case 'sT':{const n=readSettings(),m=$('#sMsg'),old=cfg;if(!n.key){m.textContent='先填入 API Key';break}cfg=n;b.disabled=true;b.textContent='测试中…';m.textContent='';
+      ai('只输出 {"ok":true}').then(()=>{m.textContent='连接成功';m.style.color='var(--ok)'}).catch(err=>{m.textContent=err.message;m.style.color='var(--bad)'}).finally(()=>{cfg=old;b.disabled=false;b.textContent='测试连接'});break}
+    case 'retry':if(lastAct)run(lastAct);break;
+    case 'quit':case 'newB':S.cur=null;ls.del(K.draft);render();scrollTo(0,0);break;
+    case 'mainB':c.at=c.nodes[0].id;c.openC=null;render();break;
+    case 'rsB':{const i=$('#rsI'),v=i.value.trim();if(!v){i.placeholder='先写下你的理解，再请 AI 检查';i.focus();break}restate(v);break}
+    case 'endB':summarize();break;
+    case 'backX':c.phase='explore';render();break;
+    case 'commit':commit();break;
+    case 'closeD':S.sel=null;renderLibrary();break;
+    case 'delA':S.delAsk=true;renderLibrary();break;
+    case 'delN':S.delAsk=false;renderLibrary();break;
+    case 'delY':delete S.cards[S.sel];persist();S.sel=null;S.delAsk=false;renderLibrary();break;
+    case 'saveD':{const k=clone(S.cards[S.sel]),u=$('#dU').value.trim();if(u!==k.understanding){k.history=[{t:Date.now(),text:k.understanding},...(k.history||[])].slice(0,6);k.understanding=u}k.level=$('#dLv').value;k.updated=Date.now();S.cards[k.id]=k;persist();note('已保存');renderLibrary();break}
+    case 'expB':{const blob=new Blob([JSON.stringify({app:'xiantou',version:1,exported:new Date().toISOString(),cards:S.cards,sessions:S.sessions},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='xiantou-backup-'+new Date().toLocaleDateString('sv')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);break}
+  }
+});
+load();updGear();route();
+addEventListener('load',()=>{if(window.katex)render()});
+}
+</script>
+</body>
+</html>
