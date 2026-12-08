@@ -98,8 +98,8 @@ textarea{resize:vertical;line-height:1.7}
 .askbox:focus-within{border-color:var(--indigo)}
 .askbox .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px 2px 10px;flex-wrap:wrap}
 .chip{border:1px solid var(--line-2);border-radius:999px;padding:7px 14px;background:var(--surface);font-size:14px;min-height:38px;text-align:left}
-.chip.thr{background:var(--thread-soft);border-color:color-mix(in srgb,var(--thread) 30%,transparent);color:var(--ink)}
-.chip.thr::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--thread);margin-right:8px;vertical-align:.1em}
+.chip.loose{background:var(--thread-soft);border-color:color-mix(in srgb,var(--thread) 30%,transparent);color:var(--ink)}
+.chip.loose::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--thread);margin-right:8px;vertical-align:.1em}
 .hero-art{aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
 .setup{margin-top:18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:12px;background:var(--thread-soft);font-size:15px}
 @media(max-width:900px){.start{grid-template-columns:minmax(0,1fr)}.hero-art{max-width:260px;order:-1;justify-self:start}}
@@ -223,6 +223,58 @@ textarea{resize:vertical;line-height:1.7}
 .hint{font-size:13px;color:var(--mut);margin:0}
 @keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.97)}}
 </style>
+<style>
+/* 资料 */
+.attach{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid transparent;color:var(--mut);cursor:pointer;font-size:14px}
+.attach:hover{border-color:var(--line-2);color:var(--ink)}
+.attach input{position:absolute;left:-9999px}
+.docs{display:flex;flex-wrap:wrap;gap:6px}
+.doc{display:inline-flex;align-items:center;gap:6px;font-size:13px;border-radius:8px;padding:3px 4px 3px 10px;background:var(--surface-2);max-width:100%}
+.doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:22em}
+.doc small{color:var(--mut)}
+.doc button{min-height:26px;width:26px;padding:0;border:0;background:transparent;color:var(--mut);border-radius:6px}
+.doc.busy{color:var(--mut)}
+.doc.bad{background:var(--bad-soft);color:var(--bad);padding-right:10px}
+.refs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.refs button{min-height:30px;padding:2px 10px;font-size:13px;border-radius:999px}
+.refs button.o{border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo)}
+.excerpt{font-size:14px;line-height:1.75;padding:12px 14px;border-left:3px solid var(--indigo);background:var(--surface);border-radius:0;color:var(--mut);white-space:pre-wrap}
+.overview{font-size:16px;line-height:1.8;margin:0;padding:14px 16px;border-radius:12px;background:var(--surface-2)}
+/* 脉络：回答上方的来路 */
+.trail{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.trail li{position:relative;padding:0 0 14px 26px}
+.trail li::before{content:"";position:absolute;left:7px;top:14px;bottom:-2px;border-left:2px solid var(--line-2)}
+.trail li::after{content:"";position:absolute;left:2px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--indigo)}
+.trail li.root::after{background:var(--indigo)}
+.trail li.now{padding-bottom:0}
+.trail li.now::before{display:none}
+.trail li.now::after{border-color:var(--thread);background:var(--thread)}
+.trail button{display:grid;gap:2px;text-align:left;border:0;background:transparent;padding:0;min-height:0;border-radius:6px;width:100%}
+.trail button:hover .tt{color:var(--indigo)}
+.trail .ask{font-size:12px;color:var(--thread);font-weight:600}
+.trail .tt{font-weight:600;font-size:15px;line-height:1.5}
+.trail .g{font-size:14px;color:var(--mut);line-height:1.6}
+.trail .nowq{font-size:14px;color:var(--thread);font-weight:600}
+/* 脉络：侧栏树 */
+.ptree ul{list-style:none;margin:0;padding:0}
+.ptree ul ul{padding-left:12px}
+.ptree li{position:relative;padding-left:16px}
+.ptree li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--line-2)}
+.ptree li:last-child::before{bottom:auto;height:19px}
+.ptree li::after{content:"";position:absolute;left:0;top:19px;width:11px;border-top:1.5px solid var(--line-2)}
+.ptree>ul>li{padding-left:0}
+.ptree>ul>li::before,.ptree>ul>li::after{display:none}
+.ptree li.p>.nb::before{background:var(--indigo)}
+.ptree .nb{display:flex;gap:6px;align-items:flex-start;text-align:left;border:0;background:transparent;padding:6px 8px;min-height:36px;font-size:14px;border-radius:8px;line-height:1.45;width:100%}
+.ptree .nb::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--line-2);margin-top:7px}
+.ptree .nb.on{background:var(--indigo-soft);color:var(--indigo);font-weight:600}
+.ptree .nb.on::before{background:var(--thread)}
+.ptree .kd{font-size:11px;color:var(--thread);flex:none;margin-top:2px}
+.ptree li.stub::before,.ptree li.stub::after{border-style:dashed;border-color:color-mix(in srgb,var(--thread) 45%,transparent)}
+.ptree .sb{border:0;background:transparent;padding:4px 8px;min-height:32px;font-size:13px;color:var(--thread);text-align:left;border-radius:8px;line-height:1.45}
+.ptree .sb:hover{background:var(--thread-soft)}
+.depth{font-size:12px;color:var(--mut);font-family:var(--sans);font-weight:500;margin-left:8px}
+</style>
 <div id="modal"></div>
 
 <script src="katex/katex.min.js" defer></script>
@@ -248,7 +300,75 @@ let cfg=ls.get(K.ai,{provider:'deepseek',base:PRESETS.deepseek.base,model:PRESET
 let lastAct=null,noteT=0;
 const note=(t,ms=2600)=>{$('#note').textContent=t||'';clearTimeout(noteT);if(t&&ms)noteT=setTimeout(()=>{$('#note').textContent=''},ms)};
 
-function load(){const d=ls.get(K.kb,{cards:{},sessions:{}});S.cards=d.cards||{};S.sessions=d.sessions||{};S.cur=ls.get(K.draft,null)}
+/* ---------- 资料：解析、分段、存储、检索 ---------- */
+S.docs={};S.pending=[];S.parsing=[];
+const idb={db:null,
+  open(){return this.db||(this.db=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('xiantou',1);r.onupgradeneeded=()=>r.result.createObjectStore('docs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))},
+  async tx(mode,fn){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('docs',mode),st=t.objectStore('docs'),r=fn(st);t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)})},
+  all(){return this.tx('readonly',s=>s.getAll())},put(d){return this.tx('readwrite',s=>s.put(d))},del(id){return this.tx('readwrite',s=>s.delete(id))}
+};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('加载解析组件失败，请检查网络'));document.head.appendChild(s)})}
+async function pdfText(buf){
+  if(!window.pdfjsLib){await loadScript('lib/pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}
+  const pdf=await pdfjsLib.getDocument({data:buf,cMapUrl:'lib/cmaps/',cMapPacked:true}).promise,pages=[];
+  for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();let t='',lastY=null;c.items.forEach(it=>{const y=it.transform&&it.transform[5];if(lastY!==null&&Math.abs(y-lastY)>2)t+='\n';t+=it.str;lastY=y});pages.push(t)}
+  return pages;
+}
+async function docxText(buf){
+  if(!window.mammoth)await loadScript('lib/mammoth.browser.min.js');
+  return [(await mammoth.extractRawText({arrayBuffer:buf})).value];
+}
+function chunk(pages){
+  const out=[];
+  pages.forEach((p,pi)=>{
+    const paras=String(p).replace(/\r/g,'').split(/\n\s*\n|(?<=[。！？.!?])\s*\n/).map(x=>x.replace(/\s*\n\s*/g,' ').trim()).filter(Boolean);
+    let buf='';const flush=()=>{if(buf.trim())out.push({page:pages.length>1?pi+1:null,text:buf.trim()});buf=''};
+    paras.forEach(x=>{if(x.length>900){flush();for(let i=0;i<x.length;i+=700)out.push({page:pages.length>1?pi+1:null,text:x.slice(i,i+700)});return}if(buf.length+x.length>700)flush();buf+=(buf?'\n':'')+x});
+    flush();
+  });
+  return out.map((c,i)=>({...c,n:i+1}));
+}
+async function addFiles(files,toSession){
+  for(const f of files){
+    const tmp={id:'p'+nid(),name:f.name};S.parsing.push(tmp);render();
+    try{
+      if(f.size>30*1024*1024)throw new Error('文件超过 30MB');
+      const ext=(f.name.split('.').pop()||'').toLowerCase(),buf=await f.arrayBuffer();
+      let pages;
+      if(ext==='pdf')pages=await pdfText(buf);
+      else if(ext==='docx')pages=await docxText(buf);
+      else if(['txt','md','markdown','csv','tex'].includes(ext))pages=[new TextDecoder().decode(buf)];
+      else throw new Error('暂不支持这种格式，请用 PDF、Word(.docx)、TXT 或 Markdown');
+      const chunks=chunk(pages),chars=chunks.reduce((a,c)=>a+c.text.length,0);
+      if(chars<20)throw new Error(ext==='pdf'?'没有读到文字，可能是扫描件':'文件里没有可读的文字');
+      const d={id:nid(),name:f.name,ext,pages:pages.length,chars,chunks,added:Date.now()};
+      S.docs[d.id]=d;try{await idb.put(d)}catch(e){note('资料只能保存在本次打开的页面里',4000)}
+      if(toSession&&S.cur){S.cur.docIds=[...(S.cur.docIds||[]),d.id];saveDraft();note('已加入资料：'+f.name)}else S.pending.push(d.id);
+    }catch(e){note(f.name+'：'+((e&&e.message)||'读取失败'),5000)}
+    S.parsing=S.parsing.filter(x=>x!==tmp);render();
+  }
+}
+const docLabel=(d,c)=>`${d.id.slice(-4)}-${c.n}`;
+function docHits(ids,q,k){
+  const gq=grams(q),hits=[];
+  ids.forEach(id=>{const d=S.docs[id];if(!d)return;d.chunks.forEach(c=>{const g=grams(c.text);let n=0;gq.forEach(x=>{if(g.has(x))n++});hits.push([n/Math.sqrt(g.size+20),d,c])})});
+  hits.sort((a,b)=>b[0]-a[0]);return hits.slice(0,k);
+}
+function docContext(q){
+  const ids=(S.cur&&S.cur.docIds||[]).filter(id=>S.docs[id]);if(!ids.length)return '';
+  const hits=docHits(ids,q,7).sort((a,b)=>a[1].id===b[1].id?a[2].n-b[2].n:0);
+  return `\n\n用户上传的资料：${ids.map(id=>'《'+S.docs[id].name+'》').join('、')}\n与当前问题最相关的片段（方括号里是片段编号）：\n${hits.map(([,d,c])=>`[${docLabel(d,c)}｜《${d.name}》${c.page?'第'+c.page+'页':''}] ${c.text}`).join('\n\n')}\n\n回答以资料为主要依据，可以用你的知识补充，但要说明哪些是资料之外的内容。refs 列出实际用到的片段编号。`;
+}
+function docSurvey(ids,q){
+  return ids.map(id=>{const d=S.docs[id];if(!d)return '';const step=Math.max(1,Math.floor(d.chunks.length/24));
+    const head=d.chunks.slice(0,4),samp=d.chunks.filter((c,i)=>i>=4&&i%step===0).slice(0,22),hit=q?docHits([id],q,4).map(h=>h[2]):[];
+    const seen=new Set(),pick=[...head,...samp,...hit].filter(c=>!seen.has(c.n)&&seen.add(c.n)).sort((a,b)=>a.n-b.n);
+    return `《${d.name}》（约 ${d.chars} 字${d.pages>1?'，'+d.pages+' 页':''}）抽样片段：\n${pick.map(c=>`[${docLabel(d,c)}${c.page?'｜第'+c.page+'页':''}] ${c.text.slice(0,head.includes(c)?600:260)}`).join('\n')}`}).join('\n\n');
+}
+function findRef(lbl){const [k,n]=String(lbl).replace(/[\[\]]/g,'').split('｜')[0].split('-');const d=Object.values(S.docs).find(x=>x.id.slice(-4)===k);const c=d&&d.chunks[+n-1];return c?{d,c}:null}
+
+function load(){const d=ls.get(K.kb,{cards:{},sessions:{}});S.cards=d.cards||{};S.sessions=d.sessions||{};S.cur=ls.get(K.draft,null);
+  idb.all().then(all=>{(all||[]).sort((a,b)=>a.added-b.added).forEach(x=>S.docs[x.id]=x);render()}).catch(()=>{})}
 function persist(){if(!ls.set(K.kb,{cards:S.cards,sessions:S.sessions}))note('保存失败：浏览器存储空间不足，请先导出备份',0)}
 const saveDraft=()=>ls.set(K.draft,S.cur);
 
@@ -308,34 +428,44 @@ const RULES=`你是"线头"学习网站里的学习向导，目标是帮用户�
 4. 数学表达：行内公式用 $...$；关键公式单独成段，用 $$...$$ 包裹并前后换行。每个公式后面要用文字说明符号含义，不要用公式代替解释。
 5. JSON 字符串里的反斜杠一律写成两个（例如 "\\\\frac{a}{b}"），段落之间用 \\n\\n 分隔。
 6. 简体中文。只输出一个 JSON 对象，不要任何其它文字或代码块标记。`;
-const ANS=`{"title":"≤14字的小标题","core":"核心回答，4-8句，2-3段","bridge":"一句话衔接（见要求），用不上就给空字符串","used":["借用到的知识库卡片名"],"concepts":[{"name":"答案里出现、用户可能不熟的关键术语，最多3个，跳过用户已理解的","gloss":"一两句释义"}],"threads":[{"label":"≤12字按钮文字","q":"点开后要回答的具体问题","kind":"为什么|前提|例子|对比|应用"}]}`;
-const pathText=()=>S.cur.nodes.map(n=>`- ${n.title}：${String(n.core).replace(/\s+/g,' ').slice(0,220)}`).join('\n');
+const ANS=`{"title":"≤14字的小标题","gist":"≤30字的一句话要点，写给以后回看脉络的自己","core":"核心回答，4-8句，2-3段","bridge":"一句话衔接（见要求），用不上就给空字符串","used":["借用到的知识库卡片名"],"concepts":[{"name":"答案里出现、用户可能不熟的关键术语，最多3个，跳过用户已理解的","gloss":"一两句释义"}],"threads":[{"label":"≤12字按钮文字","q":"点开后要回答的具体问题","kind":"为什么|前提|例子|对比|应用"}],"refs":["实际用到的资料片段编号，没有资料就给空数组"]}`;
+const pathText=()=>chain(S.cur.at).map((n,i)=>`${'  '.repeat(i)}- ${i?'追问「'+n.q+'」→ ':''}${n.title}：${String(n.core).replace(/\s+/g,' ').slice(0,220)}`).join('\n');
 
 /* ---------- 学习流程 ---------- */
 function startSession(q){
-  q=q.trim();if(!q){const i=$('#askI');if(i){i.focus();i.placeholder='先写下你想弄懂的问题'}return}
-  S.cur={id:nid(),question:q,nodes:[],at:null,marks:{},restates:[],phase:'start',clarify:null,summary:null,openC:null,created:Date.now()};
+  q=q.trim();const docIds=S.pending.filter(id=>S.docs[id]);
+  if(S.parsing.length){note('资料还在读取，稍等一下');return}
+  if(!q&&!docIds.length){const i=$('#askI');if(i){i.focus();i.placeholder='先写下你想弄懂的问题，或者上传一份资料'}return}
+  S.cur={id:nid(),question:q||'',nodes:[],at:null,marks:{},restates:[],phase:'start',clarify:null,summary:null,openC:null,created:Date.now(),docIds};
+  S.pending=[];
+  if(docIds.length)return scope(q);
   run(async()=>{
     const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q)}\n\n用户的问题：「${q}」\n先判断问题是否足够明确：只有当它确实可能指几个差别很大的问题时才澄清，否则直接回答。bridge 用来把答案接到用户已有的知识上。\n输出：{"clarify":null 或 {"ask":"一句话问用户想知道哪方面","options":[{"label":"≤16字","q":"改写后的精确问题"}]},"answer":null 或 ${ANS}}\n二者只能有一个不为 null，options 给 2-4 个。`);
     if(r.clarify&&r.clarify.options&&r.clarify.options.length){S.cur.clarify=r.clarify;S.cur.phase='clarify'}
     else addNode(r.answer,null,q);
   });
 }
+function scope(q){
+  const c=S.cur;
+  run(async()=>{const r=await ai(`你是"线头"学习网站里的学习向导。用户上传了资料，${q?`想弄懂：「${q}」`:'还没想好具体问什么'}。你的任务不是回答，而是帮用户界定范围、看清可以往哪里发散。只输出一个 JSON 对象，简体中文；数学用 $...$，JSON 中反斜杠写成两个。\n\n用户的知识库（节选）：\n${kbBrief(q)}\n\n${docSurvey(c.docIds,q)}\n\n要求：\n- overview：2-3 句，说清这份资料讲什么、${q?'和用户的问题有什么关系':'适合从哪里读起'}。\n- options：2-4 个"范围"选项，每个是一个具体、可以在资料里找到答案的问题${q?'，帮用户把原问题收窄或换个更准的问法':''}。\n- directions：2-3 个值得发散的方向（资料提到但没展开、或与用户已有知识相连的），也写成具体问题。\n- 用户知识库里已理解的内容不必再作为选项。\n输出：{"title":"≤14字的主题名","overview":"","options":[{"label":"≤16字","q":"具体问题"}],"directions":[{"label":"≤16字","q":"具体问题"}]}`);
+    if(!c.question)c.question=r.title||('读《'+String((S.docs[c.docIds[0]]||{}).name||'资料').replace(/\.[^.]+$/,'')+'》');
+    c.scope={overview:r.overview||'',options:(r.options||[]).slice(0,4),directions:(r.directions||[]).slice(0,3),orig:q};c.phase='scope';});
+}
 function answerRoot(q){
   S.cur.question=q;S.cur.phase='start';
-  run(async()=>{const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q)}\n\n用户的问题：「${q}」\nbridge 用来把答案接到用户已有的知识上。\n输出：${ANS}`);addNode(r,null,q)});
+  run(async()=>{const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q)}${docContext(q)}\n\n用户的问题：「${q}」\nbridge 用来把答案接到用户已有的知识上。\n输出：${ANS}`);addNode(r,null,q)});
 }
 function addNode(a,parent,q,kind){
   if(!a||!a.core)throw new Error('AI 没有给出答案，请重试');
-  const n={id:nid(),parent,q,kind:kind||'',title:a.title||'回答',core:a.core,bridge:a.bridge||'',used:a.used||[],concepts:(a.concepts||[]).slice(0,3),threads:(a.threads||[]).slice(0,3)};
+  const n={id:nid(),parent,q,kind:kind||'',title:a.title||'回答',gist:a.gist||'',refs:(a.refs||[]).filter(x=>findRef(x)).slice(0,6),core:a.core,bridge:a.bridge||'',used:a.used||[],concepts:(a.concepts||[]).slice(0,3),threads:(a.threads||[]).slice(0,3)};
   S.cur.nodes.push(n);S.cur.at=n.id;S.cur.phase='explore';S.cur.openC=null;S.cur.fresh=n.id;
 }
 function pull(q,kind){
   q=String(q||'').trim();if(!q)return;
   const ex=S.cur.nodes.find(n=>n.q===q);
   if(ex){S.cur.at=ex.id;S.cur.openC=null;render();return}
-  const parent=S.cur.at,cur=node(parent);
-  run(async()=>{const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q+S.cur.question)}\n\n用户最初的问题（主线）：「${S.cur.question}」\n目前的探索路径：\n${pathText()}\n\n用户正在看「${cur?cur.title:''}」，现在${kind==='追问'?'自己追问':'点开了线头'}：「${q}」\n回答这个问题。bridge 用一句话说明它和主线问题的关系。\n输出：${ANS}`);addNode(r,parent,q,kind)});
+  const parent=S.cur.at,cur=node(parent);S.cur.pendingQ=q;
+  run(async()=>{const r=await ai(`${RULES}\n\n用户的知识库（节选）：\n${kbBrief(q+S.cur.question)}${docContext(q+' '+S.cur.question)}\n\n用户最初的问题（主线）：「${S.cur.question}」\n目前的探索路径：\n${pathText()}\n\n用户正在看「${cur?cur.title:''}」，现在${kind==='追问'?'自己追问':'点开了线头'}：「${q}」\n回答这个问题。bridge 用一句话说明它和主线问题的关系。\n输出：${ANS}`);addNode(r,parent,q,kind)});
 }
 function restate(txt){
   run(async()=>{const r=await ai(`你是严谨又友善的学习教练。只输出一个 JSON 对象，简体中文；数学用 $...$，JSON 中反斜杠写成两个。\n主线问题：「${S.cur.question}」\n学习中得到的要点：\n${pathText()}\n用户用自己的话复述主线问题的答案：「${txt}」\n判断用户是否真正理解了主线问题。不挑措辞，只看理解是否正确、关键点是否齐全。\n输出：{"verdict":"understood|partial|off","feedback":"2-4句具体反馈：先肯定对的部分，再指出错误或遗漏，必要时给出一句纠正","missing":["遗漏或误解的点，最多3个"]}`);
@@ -346,7 +476,7 @@ function summarize(){
   const unexplored=c.nodes.flatMap(n=>n.threads).filter(t=>!visited.has(t.q)).map(t=>`- ${t.label}：${t.q}`).join('\n')||'（无）';
   const marks=Object.entries(c.marks).map(([k,v])=>`- ${k}：${v==='known'?'用户点了"我懂了"':'用户请求解释过'}`).join('\n')||'（无）';
   const rs=c.restates.map(r=>`- 「${r.text}」→ ${r.verdict}`).join('\n')||'（用户没有复述）';
-  run(async()=>{const r=await ai(`你在帮用户把一次学习整理进他的个人知识库。只输出一个 JSON 对象，简体中文；JSON 中反斜杠写成两个。\n主线问题：「${c.question}」\n探索路径：\n${c.nodes.map(n=>`- 问：${n.q}｜${n.title}：${String(n.core).replace(/\s+/g,' ').slice(0,300)}`).join('\n')}\n用户复述及评价：\n${rs}\n用户对术语的标记：\n${marks}\n没有点开的线头：\n${unexplored}\n现有知识库卡片（含 id）：\n${kbBrief(c.question+pathText())}\n\n要求：\n- one_line：优先采用用户最后一次复述（可轻微润色），没有复述才自己写，保持口语。\n- changes：对知识库的修改提议，2-6 条。一张卡 = 一个真正弄懂的概念或问题，不要拆得过细。已有同名或同义卡片时用 update 并填 id，把新理解融合进去。\n- understanding：第一人称、用户口吻，1-3 句，写"我"现在的理解；可以含 $...$ 公式。\n- level：只有复述被判为 understood 的核心内容可以是 understood；用户点了"我懂了"的术语可以是 understood；其余为 seen。不要给 applied。\n- links：只连接本次涉及的卡片或已有卡片名。\n- top 必须从 [${TOPS.join('、')}] 中选。\n- open：从没点开的线头里挑最值得下次继续的，最多 3 个。\n输出：{"title":"≤14字","one_line":"","takeaways":["最多3条"],"open":[{"label":"","q":""}],"top":"","sub":"二级标签","changes":[{"op":"new|update","id":"","name":"","top":"","sub":"","understanding":"","level":"seen|understood","links":[{"to":"","rel":"前提|例子|对比|应用|相关"}],"why":"一句话说明为什么提这条"}]}`);
+  run(async()=>{const r=await ai(`你在帮用户把一次学习整理进他的个人知识库。只输出一个 JSON 对象，简体中文；JSON 中反斜杠写成两个。\n主线问题：「${c.question}」\n${(c.docIds||[]).length?'学习时参考的资料：'+c.docIds.map(id=>S.docs[id]?'《'+S.docs[id].name+'》':'').join('')+'\n':''}探索路径：\n${c.nodes.map(n=>`- ${n.parent?'追问':'主线'}：${n.q}｜${n.title}：${String(n.core).replace(/\s+/g,' ').slice(0,300)}`).join('\n')}\n用户复述及评价：\n${rs}\n用户对术语的标记：\n${marks}\n没有点开的线头：\n${unexplored}\n现有知识库卡片（含 id）：\n${kbBrief(c.question+pathText())}\n\n要求：\n- one_line：优先采用用户最后一次复述（可轻微润色），没有复述才自己写，保持口语。\n- changes：对知识库的修改提议，2-6 条。一张卡 = 一个真正弄懂的概念或问题，不要拆得过细。已有同名或同义卡片时用 update 并填 id，把新理解融合进去。\n- understanding：第一人称、用户口吻，1-3 句，写"我"现在的理解；可以含 $...$ 公式。\n- level：只有复述被判为 understood 的核心内容可以是 understood；用户点了"我懂了"的术语可以是 understood；其余为 seen。不要给 applied。\n- links：只连接本次涉及的卡片或已有卡片名。\n- top 必须从 [${TOPS.join('、')}] 中选。\n- open：从没点开的线头里挑最值得下次继续的，最多 3 个。\n输出：{"title":"≤14字","one_line":"","takeaways":["最多3条"],"open":[{"label":"","q":""}],"top":"","sub":"二级标签","changes":[{"op":"new|update","id":"","name":"","top":"","sub":"","understanding":"","level":"seen|understood","links":[{"to":"","rel":"前提|例子|对比|应用|相关"}],"why":"一句话说明为什么提这条"}]}`);
     r.changes=(r.changes||[]).map(x=>({...x,on:true}));c.summary=r;c.phase='summary';});
 }
 function commit(){
@@ -368,12 +498,12 @@ function commit(){
     (ch.links||[]).forEach(l=>{if(l.to&&norm(l.to)!==norm(card.name)&&!card.links.some(x=>norm(x.to)===norm(l.to)))card.links.push({to:l.to,rel:l.rel||'相关'})});
     card.updated=now;S.cards[card.id]=card;ids.push(card.id);
   }
-  S.sessions[c.id]={id:c.id,question:c.question,title:sm.title||c.question.slice(0,14),oneLine:sm.one_line,takeaways:sm.takeaways||[],open:sm.open||[],top:TOPS.includes(sm.top)?sm.top:'其他',sub:sm.sub||'',nodes:c.nodes.map(n=>({id:n.id,parent:n.parent,q:n.q,kind:n.kind,title:n.title,core:n.core})),restates:c.restates,cards:ids,created:c.created};
+  S.sessions[c.id]={id:c.id,question:c.question,title:sm.title||c.question.slice(0,14),oneLine:sm.one_line,takeaways:sm.takeaways||[],open:sm.open||[],top:TOPS.includes(sm.top)?sm.top:'其他',sub:sm.sub||'',nodes:c.nodes.map(n=>({id:n.id,parent:n.parent,q:n.q,kind:n.kind,title:n.title,gist:n.gist||'',refs:n.refs||[],core:n.core})),restates:c.restates,cards:ids,created:c.created,docIds:c.docIds||[],docNames:(c.docIds||[]).map(id=>S.docs[id]&&S.docs[id].name).filter(Boolean)};
   persist();c.phase='done';c.saved=ids.length;saveDraft();render();scrollTo(0,0);
 }
 function run(fn){
   lastAct=fn;S.cur.busy=true;S.cur.err='';render();
-  fn().then(()=>{S.cur.busy=false;saveDraft();render()}).catch(e=>{S.cur.busy=false;S.cur.err=(e&&e.message)||'出错了，请重试';render()});
+  fn().then(()=>{S.cur.busy=false;S.cur.pendingQ=null;saveDraft();const f=S.cur.fresh;render();const a=f&&$('.ans');if(a&&a.getBoundingClientRect().top<0||a&&a.getBoundingClientRect().top>innerHeight*.6)a.scrollIntoView({block:'start',behavior:'smooth'})}).catch(e=>{S.cur.busy=false;S.cur.err=(e&&e.message)||'出错了，请重试';render()});
 }
 const node=id=>S.cur&&S.cur.nodes.find(n=>n.id===id);
 function chain(id){const a=[];let n=node(id);while(n){a.unshift(n);n=n.parent?node(n.parent):null}return a}
@@ -387,6 +517,9 @@ const HERO=`<svg class="hero-art" viewBox="0 0 400 400" role="img" aria-label="�
   <path d="M150 320C120 360 70 330 60 300S40 230 30 220" fill="none" stroke="var(--thread)" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 0"/>
   <circle cx="30" cy="220" r="7" fill="var(--thread)"/>
 </svg>`;
+const CLIP=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>`;
+const ACCEPT='.pdf,.docx,.txt,.md,.markdown,.tex,.csv';
+function docChips(ids,rm){return ids.map(id=>S.docs[id]).filter(Boolean).map(d=>`<span class="doc" title="${esc(d.name)}"><span>${esc(d.name)}</span><small class="num">${d.chars>=10000?(d.chars/10000).toFixed(1)+' 万字':d.chars+' 字'}</small>${rm?`<button type="button" data-unpend="${d.id}" aria-label="移除 ${esc(d.name)}">×</button>`:''}</span>`).join('')+S.parsing.map(p=>`<span class="doc busy"><span>${esc(p.name)}</span><small>读取中…</small></span>`).join('')}
 function renderStart(){
   const opens=Object.values(S.sessions).sort((a,b)=>b.created-a.created).slice(0,4).flatMap(s=>(s.open||[]).map(o=>({...o,from:s.title}))).slice(0,6);
   const ex=['为什么做回归时要控制变量？','复利和单利到底差在哪？','为什么冬天呼出的气是白的？','贝叶斯定理在说什么？'];
@@ -394,9 +527,12 @@ function renderStart(){
   <h1>今天想弄懂什么？</h1>
   <p class="lead">一次只弄懂一个问题。描述不清楚也没关系，我会先帮你把问题问准；答案围绕你问的那一点讲透，其余留成线头，想拉哪根就拉哪根。</p>
   <form class="askbox" id="askF"><label for="askI" class="lbl" style="position:absolute;left:-9999px">你的问题</label><textarea id="askI" rows="3" placeholder="比如：为什么做回归时要控制变量？"></textarea>
-    <div class="bar"><span class="muted small">Ctrl / ⌘ + Enter 提交</span><button class="pri" type="submit">开始弄懂它</button></div></form>
+    ${S.pending.length||S.parsing.length?`<div class="docs" style="padding:0 10px">${docChips(S.pending,true)}</div>`:''}
+    <div class="bar"><label class="attach" title="上传 PDF、Word、TXT 或 Markdown">${CLIP}上传资料<input type="file" id="docI" accept="${ACCEPT}" multiple></label><span class="row"><span class="muted small">Ctrl / ⌘ + Enter</span><button class="pri" type="submit">开始弄懂它</button></span></div></form>
+  <p class="hint" style="margin-top:10px">有资料时，可以只上传不写问题，我会先帮你看清资料能回答什么、值得往哪里发散。</p>
+  ${(()=>{const rec=Object.values(S.docs).filter(d=>!S.pending.includes(d.id)).sort((a,b)=>b.added-a.added).slice(0,5);return rec.length?`<div style="margin-top:22px"><div class="lbl">最近的资料 · 点一下加入这次提问</div><div class="row">${rec.map(d=>`<button class="chip" data-attach="${d.id}">${esc(d.name)}</button>`).join('')}</div></div>`:''})()}
   ${!cfg.key?`<div class="setup"><span>还没连接 AI。填入 DeepSeek 等服务的 API Key 后就能开始。</span><button id="setupB">连接 AI</button></div>`:''}
-  ${opens.length?`<div style="margin-top:28px"><div class="lbl">上次留下的线头</div><div class="row">${opens.map(o=>`<button class="chip thr" data-ask="${esc(o.q)}" title="来自：${esc(o.from)}">${esc(o.label||o.q)}</button>`).join('')}</div></div>`:''}
+  ${opens.length?`<div style="margin-top:28px"><div class="lbl">上次留下的线头</div><div class="row">${opens.map(o=>`<button class="chip loose" data-ask="${esc(o.q)}" title="来自：${esc(o.from)}">${esc(o.label||o.q)}</button>`).join('')}</div></div>`:''}
   <div style="margin-top:24px"><div class="lbl">或者试试</div><div class="row">${ex.map(e=>`<button class="chip" data-ask="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
   </div>${HERO}</div>`;
 }
@@ -406,9 +542,10 @@ function renderNode(n){
   const oc=c.openC&&n.concepts.find(x=>x.name===c.openC);
   const fresh=c.fresh===n.id;c.fresh=null;
   return `<article class="ans${fresh?' enter':''}">
-    <span class="from${root?'':' t'}">${root?'主线':esc(n.kind||'线头')+' · '+esc(n.q.length>40?n.q.slice(0,40)+'…':n.q)}</span>
+    <span class="from${root?'':' t'}">${root?'主线':esc(n.kind||'线头')+' · 第 '+depth(n)+' 层'}</span>
     <h2>${inl(n.title)}</h2>
     <div class="rich">${rich(n.core)}</div>
+    ${(n.refs||[]).length?`<div class="refs"><span>依据资料</span>${n.refs.map(r=>{const f=findRef(r);if(!f)return '';const nm=f.d.name.replace(/\.[^.]+$/,'');return `<button class="${c.openRef===r?'o':''}" data-ref="${esc(r)}" aria-expanded="${c.openRef===r}">${esc(nm.length>12?nm.slice(0,12)+'…':nm)} · ${f.c.page?'第 '+f.c.page+' 页':'片段 '+f.c.n}</button>`}).join('')}</div>${(()=>{const f=c.openRef&&n.refs.includes(c.openRef)&&findRef(c.openRef);return f?`<div class="excerpt">${esc(f.c.text)}</div>`:''})()}`:''}
     ${n.bridge?`<p class="bridge">${BRIDGE_ICON}<span>${inl(n.bridge)}</span></p>`:''}
     ${n.used.length?`<div class="small muted">借用了你知识库里的：${n.used.map(esc).join('、')}</div>`:''}
     ${n.concepts.length?`<div class="sec"><div class="lbl" style="margin:0">关键术语 · 点一下标记懂不懂</div><div class="row">${n.concepts.map(x=>{const m=c.marks[x.name];return `<button class="cpt ${m==='known'?'k':''} ${c.openC===x.name?'o':''}" data-c="${esc(x.name)}" aria-expanded="${c.openC===x.name}">${m==='known'?'✓ ':''}${inl(x.name)}</button>`}).join('')}</div>
@@ -429,29 +566,54 @@ function renderSummary(){
     ${ex?`<div class="small muted">原来的理解：${inl(ex.understanding)}</div>`:''}
     <textarea data-u="${i}" rows="2" aria-label="我的理解">${esc(ch.understanding)}</textarea>
     <div class="small muted">${esc(ch.why||'')}${(ch.links||[]).length?' · 连接到：'+ch.links.map(l=>esc(l.rel+' '+l.to)).join('、'):''}</div></div>`}).join('')}</div></div>
-  ${(sm.open||[]).length?`<div><div class="lbl">留给下次的线头</div><div class="row">${sm.open.map(o=>`<span class="chip thr">${esc(o.label||o.q)}</span>`).join('')}</div></div>`:''}
+  ${(sm.open||[]).length?`<div><div class="lbl">留给下次的线头</div><div class="row">${sm.open.map(o=>`<span class="chip loose">${esc(o.label||o.q)}</span>`).join('')}</div></div>`:''}
   <div class="endbar"><button class="ghost" id="backX">回去继续学</button><button class="pri" id="commit">确认写入知识库</button></div></div>`;
+}
+function trail(past,nowQ){
+  if(!past.length)return '';
+  return `<ol class="trail" aria-label="这次提问的来路">${past.map((n,i)=>`<li class="${i?'':'root'}"><button data-go="${n.id}"><span class="ask">${i?esc(n.kind||'线头')+' · '+esc(n.q.length>36?n.q.slice(0,36)+'…':n.q):'主线'}</span><span class="tt">${inl(n.title)}</span>${n.gist?`<span class="g">${inl(n.gist)}</span>`:''}</button></li>`).join('')}<li class="now"><span class="nowq">你接着问：${esc(nowQ)}</span></li></ol>`;
+}
+function ptree(){
+  const c=S.cur,path=new Set(c.at?chain(c.at).map(n=>n.id):[]),asked=new Set(c.nodes.map(n=>n.q));
+  const build=pid=>{
+    const kids=c.nodes.filter(n=>n.parent===pid);
+    const nd=pid&&pid===c.at&&c.phase==='explore'&&!c.busy?node(pid):null;
+    const stubs=nd?nd.threads.filter(t=>!asked.has(t.q)).map(t=>`<li class="stub"><button class="sb" data-pull="${esc(t.q)}">${esc(t.label||t.q)}</button></li>`).join(''):'';
+    if(!kids.length&&!stubs)return '';
+    return `<ul>${kids.map(n=>`<li class="${path.has(n.id)?'p':''}"><button class="nb ${n.id===c.at&&c.phase==='explore'?'on':''}" data-go="${n.id}">${n.parent?`<span class="kd">${esc(n.kind||'线头')}</span>`:''}<span>${esc(n.title)}</span></button>${build(n.id)}</li>`).join('')}${stubs}</ul>`;
+  };
+  return `<div class="ptree">${build(null)}</div>`;
 }
 function renderLearn(){
   const el=$('#learn'),c=S.cur;
-  if(!c||(c.phase==='start'&&!c.busy&&!c.err&&!c.nodes.length)){el.innerHTML=renderStart();return}
+  if(!c||(c.phase==='start'&&!c.busy&&!c.err&&!c.nodes.length)){const i=$('#askI'),v=i?i.value:'',f=document.activeElement===i;el.innerHTML=renderStart();const j=$('#askI');if(j&&v){j.value=v;if(f)j.focus()}return}
   const at=c.at?node(c.at):null,ch=at?chain(at.id):[];
   let main='';
-  if(c.busy)main=`<div class="sk" aria-busy="true" aria-label="正在思考"><i></i><i></i><i></i><i></i><i></i><span class="sk-note">正在思考…</span></div>`;
-  else if(c.err)main=`<div class="err" role="alert"><p>${esc(c.err)}</p><div class="row"><button class="pri" id="retry">重试</button>${!cfg.key?'<button id="setupB">打开设置</button>':''}</div></div>${at&&c.phase==='explore'?renderNode(at):''}`;
+  const SK=`<div class="sk" aria-busy="true" aria-label="正在思考"><i></i><i></i><i></i><i></i><i></i><span class="sk-note">${c.docIds&&c.docIds.length&&!c.nodes.length&&c.phase!=='scope'?'正在读资料…':'正在思考…'}</span></div>`;
+  if(c.busy)main=(c.pendingQ&&ch.length?trail(ch,c.pendingQ):'')+SK;
+  else if(c.err)main=`<div class="err" role="alert"><p>${esc(c.err)}</p><div class="row"><button class="pri" id="retry">重试</button>${!cfg.key?'<button id="setupB">打开设置</button>':''}<button class="ghost" id="dismissE">返回</button></div></div>`;
   else if(c.phase==='clarify')main=`<div class="panel"><span class="from">先把问题问准</span><h2>${inl(c.clarify.ask)}</h2><div class="thr">${c.clarify.options.map(o=>`<button data-root="${esc(o.q)}"><span class="t" style="font-weight:600">${inl(o.label)}</span><span class="small muted">${inl(o.q)}</span></button>`).join('')}</div><div><button class="ghost" data-root="${esc(c.question)}">就按我原来的问法回答</button></div></div>`;
-  else if(c.phase==='explore'&&at)main=renderNode(at)+`<section class="rs"><h3>弄懂了吗？用自己的话说说主线问题的答案</h3>
+  else if(c.phase==='scope'){const sc=c.scope;main=`<div class="panel"><span class="from">先看清资料能回答什么</span><h2>${sc.orig?'从哪个范围入手？':'这份资料能帮你弄懂什么'}</h2>
+    <div class="docs">${docChips(c.docIds||[],false)}</div>
+    ${sc.overview?`<p class="overview">${inl(sc.overview)}</p>`:''}
+    <div class="sec"><div class="lbl" style="margin:0">${sc.orig?'把问题收窄到一个范围':'可以从这些问题开始'}</div><div class="thr">${sc.options.map(o=>`<button data-root="${esc(o.q)}"><span class="k">范围</span><span class="t" style="font-weight:600">${inl(o.label)}</span><span class="small muted">${inl(o.q)}</span></button>`).join('')}</div></div>
+    ${sc.directions.length?`<div class="sec"><div class="lbl" style="margin:0">也可以往这些方向发散</div><div class="thr">${sc.directions.map(o=>`<button data-root="${esc(o.q)}"><span class="k">发散</span><span class="t" style="font-weight:600">${inl(o.label)}</span><span class="small muted">${inl(o.q)}</span></button>`).join('')}</div></div>`:''}
+    ${sc.orig?`<div><button class="ghost" data-root="${esc(sc.orig)}">就按我原来的问法回答</button></div>`:''}
+    <form class="more" id="scopeF"><label for="scopeI" style="position:absolute;left:-9999px">自己写问题</label><input type="text" id="scopeI" placeholder="或者，换个说法写下你想弄懂的…" autocomplete="off"><button class="pri" type="submit">开始</button></form></div>`}
+  else if(c.phase==='explore'&&at)main=trail(ch.slice(0,-1),at.q)+renderNode(at)+`<section class="rs"><h3>弄懂了吗？用自己的话说说主线问题的答案</h3>
       ${c.restates.map(r=>`<div class="fb ${esc(r.verdict)}"><div class="small muted">你说：${esc(r.text)}</div><div style="margin-top:8px"><span class="v">${r.verdict==='understood'?'理解到位':r.verdict==='off'?'有误解':'差一点'}</span>${inl(r.feedback)}</div>${(r.missing||[]).length?`<div class="small" style="margin-top:8px">还缺：${r.missing.map(inl).join('；')}</div>`:''}</div>`).join('')}
       <label for="rsI" style="position:absolute;left:-9999px">复述</label><textarea id="rsI" rows="3" placeholder="不用照搬上面的话，说出你自己的理解就好"></textarea>
       <div class="endbar"><button id="rsB">请 AI 检查我的理解</button><button class="pri" id="endB">结束，整理进知识库</button></div></section>`;
   else if(c.phase==='summary')main=renderSummary();
   else if(c.phase==='done')main=`<div class="panel"><span class="from">已写入</span><h2>知识库更新了 <span class="num">${c.saved}</span> 张卡</h2><div class="rich">${rich(c.summary.one_line)}</div><div class="row"><a href="#library"><button class="pri">去知识库看看</button></a><button id="newB">开始新问题</button></div></div>`;
-  const rail=c.nodes.length?`<aside class="rail"><div><h3>这次走过的路</h3><div class="tree">${c.nodes.map(n=>`<button class="${n.id===c.at&&c.phase==='explore'?'on':''}" data-go="${n.id}" style="padding-left:${8+depth(n)*14}px">${depth(n)?`<span class="kd">${esc(n.kind||'线头')}</span>`:''}${esc(n.title)}</button>`).join('')}</div></div>
+  const hasDocs=(c.docIds||[]).length||S.parsing.length;
+  const rail=(c.nodes.length||hasDocs)?`<aside class="rail">
+    ${c.nodes.length?`<div><h3>提问脉络 <span class="depth num">${c.nodes.length} 个问题</span></h3>${ptree()}</div>`:''}
+    <div><h3>资料</h3>${hasDocs?`<div class="docs" style="margin-bottom:6px">${docChips(c.docIds||[],false)}</div>`:''}${c.phase!=='done'?`<label class="attach" style="padding-left:0">${CLIP}添加资料<input type="file" id="docI2" accept="${ACCEPT}" multiple></label>`:''}</div>
     ${Object.keys(c.marks).length?`<div><h3>术语标记</h3><div class="row">${Object.entries(c.marks).map(([k,v])=>`<span class="tag ${v==='known'?'new':'up'}">${v==='known'?'✓ ':'? '}${esc(k)}</span>`).join('')}</div></div>`:''}
-    <div class="small muted num">复述 ${c.restates.length} 次${c.restates.some(r=>r.verdict==='understood')?' · 已通过':''}</div></aside>`:'';
-  el.innerHTML=`<div class="pin"><div class="in"><div class="q"><small>你最初的问题</small>${esc(c.question)}</div>
-    ${c.phase==='explore'&&at&&at.parent&&!c.busy?`<button id="mainB">回到主线</button>`:''}${c.phase!=='done'?`<button class="ghost" id="quit">放弃这次</button>`:''}</div>
-    ${c.phase==='explore'&&ch.length>1?`<nav class="crumbs" aria-label="探索路径">${ch.map((n,i)=>`${i?'<span class="muted" aria-hidden="true">›</span>':''}<button class="${n.id===c.at?'on':''}" data-go="${n.id}">${esc(n.title)}</button>`).join('')}</nav>`:''}</div>
+    ${c.nodes.length?`<div class="small muted num">复述 ${c.restates.length} 次${c.restates.some(r=>r.verdict==='understood')?' · 已通过':''}</div>`:''}</aside>`:'';
+  el.innerHTML=`<div class="pin"><div class="in"><div class="q"><small>你最初的问题${at&&at.parent&&c.phase==='explore'?`<span class="depth">· 现在在第 ${depth(at)} 层</span>`:''}</small>${esc(c.question||'读资料')}</div>
+    ${c.phase==='explore'&&at&&at.parent&&!c.busy?`<button id="mainB">回到主线</button>`:''}${c.phase!=='done'?`<button class="ghost" id="quit">放弃这次</button>`:''}</div></div>
     <div class="lgrid"><div class="flow">${main}</div>${rail}</div>`;
 }
 
@@ -509,15 +671,22 @@ function renderLibrary(){
   <div class="grid">${cards.map(c=>`<button class="tile ${S.sel===c.id?'on':''}" data-sel="${c.id}"><div class="row"><h3>${esc(c.name)}</h3><span class="lv ${esc(c.level)}">${LV[c.level]||''}</span></div><span class="small muted">${esc(c.top)}${c.sub?' · '+esc(c.sub):''} · 来自 <span class="num">${(c.sources||[]).length}</span> 次学习</span><p>${esc(String(c.understanding||'').replace(/\$+/g,''))}</p></button>`).join('')||'<p class="muted">没有匹配的卡片</p>'}</div>`;
   drawNet(cards);
 }
+function recTree(s){
+  const ns=s.nodes||[];
+  const build=pid=>{const kids=ns.filter(n=>(n.parent||null)===pid);return kids.length?`<ul>${kids.map(n=>`<li><div class="nb" style="cursor:default"><span>${n.parent?`<span class="kd">${esc(n.kind||'线头')}</span> `:''}<b style="font-weight:600">${esc(n.title)}</b>${n.gist?`<br><span class="small muted">${inl(n.gist)}</span>`:''}</span></div>${build(n.id)}</li>`).join('')}</ul>`:''};
+  return `<div class="ptree">${build(null)}</div>`;
+}
 function renderRecords(){
   const el=$('#records'),ss=Object.values(S.sessions).sort((a,b)=>b.created-a.created);
   el.innerHTML=`<div class="libh"><div><h1>学习记录</h1><p class="stat">每一次弄懂一个问题的过程</p></div></div>
   ${ss.length?`<div style="padding:16px 0 96px">${ss.map(s=>`<details class="rec" id="r-${s.id}" ${S.openRec===s.id?'open':''}><summary><span class="small muted">${new Date(s.created).toLocaleDateString('zh-CN')} · ${esc(s.top)}${s.sub?' · '+esc(s.sub):''}</span><b>${esc(s.title)}</b><span class="muted">${inl(s.oneLine)}</span></summary>
     <div class="body"><div><div class="lbl">原问题</div>${esc(s.question)}</div>
     ${(s.takeaways||[]).length?`<ul style="margin:0;padding-left:20px">${s.takeaways.map(t=>`<li>${inl(t)}</li>`).join('')}</ul>`:''}
-    <details><summary class="lbl" style="cursor:pointer">走过的路（${(s.nodes||[]).length} 步）</summary>${(s.nodes||[]).map(n=>`<div style="padding-left:${n.parent?18:0}px;margin-top:12px"><b>${inl(n.title)}</b><div class="rich" style="font-size:15px">${rich(n.core)}</div></div>`).join('')}</details>
+    ${(s.docNames||[]).length?`<div><div class="lbl">参考资料</div><div class="docs">${s.docNames.map(n=>`<span class="doc" style="padding-right:10px"><span>${esc(n)}</span></span>`).join('')}</div></div>`:''}
+    <div><div class="lbl">提问脉络</div>${recTree(s)}</div>
+    <details><summary class="lbl" style="cursor:pointer">展开每一步的完整回答（${(s.nodes||[]).length} 步）</summary>${(s.nodes||[]).map(n=>`<div style="margin-top:14px"><b>${inl(n.title)}</b>${n.parent?`<div class="small" style="color:var(--thread)">追问：${esc(n.q)}</div>`:''}<div class="rich" style="font-size:15px">${rich(n.core)}</div></div>`).join('')}</details>
     ${(s.cards||[]).filter(id=>S.cards[id]).length?`<div><div class="lbl">写入的卡片</div><div class="lnk">${s.cards.filter(id=>S.cards[id]).map(id=>`<button data-card="${id}">${esc(S.cards[id].name)}</button>`).join('')}</div></div>`:''}
-    ${(s.open||[]).length?`<div><div class="lbl">留下的线头</div><div class="row">${s.open.map(o=>`<button class="chip thr" data-ask="${esc(o.q)}">${esc(o.label||o.q)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')}</div>`:`<div class="empty"><p class="muted">还没有学习记录。</p><a href="#learn"><button class="pri">去学习</button></a></div>`}`;
+    ${(s.open||[]).length?`<div><div class="lbl">留下的线头</div><div class="row">${s.open.map(o=>`<button class="chip loose" data-ask="${esc(o.q)}">${esc(o.label||o.q)}</button>`).join('')}</div></div>`:''}</div></details>`).join('')}</div>`:`<div class="empty"><p class="muted">还没有学习记录。</p><a href="#learn"><button class="pri">去学习</button></a></div>`}`;
 }
 
 /* ---------- 设置 ---------- */
@@ -540,13 +709,15 @@ const closeSettings=()=>{$('#modal').innerHTML='';updGear()};
 const updGear=()=>$('#gearB').classList.toggle('warn',!cfg.key);
 
 /* ---------- 路由与事件 ---------- */
+function keepAsk(fn){const i=$('#askI'),v=i?i.value:'';fn();const j=$('#askI');if(j&&v)j.value=v}
 function view(){const h=location.hash.slice(1);return['learn','library','records'].includes(h)?h:'learn'}
 function render(){const v=view();if(v==='learn')renderLearn();else if(v==='library')renderLibrary();else renderRecords()}
 function route(){const v=view();['learn','library','records'].forEach(x=>{$('#'+x).hidden=x!==v});document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));render()}
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
 document.addEventListener('submit',e=>{
-  const id=e.target.id;if(!['askF','moreF','setF'].includes(id))return;e.preventDefault();
+  const id=e.target.id;if(!['askF','moreF','setF','scopeF'].includes(id))return;e.preventDefault();
+  if(id==='scopeF'){const v=$('#scopeI').value.trim();if(!v){$('#scopeI').focus();return}answerRoot(v)}
   if(id==='askF')startSession($('#askI').value);
   if(id==='moreF'){const v=$('#moreI').value.trim();if(!v){$('#moreI').focus();return}pull(v,'追问')}
   if(id==='setF'){const n=readSettings();if(!n.base||!n.model||!n.key){$('#sMsg').textContent='接口地址、模型和 API Key 都需要填写';return}cfg=n;ls.set(K.ai,cfg);closeSettings();note('已保存 AI 设置');render()}
@@ -560,11 +731,15 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.on!==undefined&&S.cur&&S.cur.summary){S.cur.summary.changes[+t.dataset.on].on=t.checked;t.closest('.chg').classList.toggle('off',!t.checked)}
   if(t.id==='sP'){const p=PRESETS[t.value];if(p.base){$('#sB').value=p.base;$('#sM').value=p.model}$('#kHint').innerHTML=p.keyUrl?`没有 Key？到 <a href="${p.keyUrl}" target="_blank" rel="noopener">${p.name} 开放平台</a> 创建一个。`:'填写该服务提供的 Key。'}
+  if((t.id==='docI'||t.id==='docI2')&&t.files.length){const fs=[...t.files];const q=$('#askI');const keep=q&&q.value;addFiles(fs,t.id==='docI2').then(()=>{const q2=$('#askI');if(q2&&keep&&!q2.value)q2.value=keep});return}
   if(t.id==='impI'&&t.files[0]){const f=t.files[0];f.text().then(txt=>{const d=JSON.parse(txt);if(!d||typeof d.cards!=='object')throw 0;let n=0;Object.values(d.cards).forEach(c=>{if(c&&c.id&&c.name){S.cards[c.id]=c;n++}});Object.values(d.sessions||{}).forEach(s=>{if(s&&s.id)S.sessions[s.id]=s});persist();note('已导入 '+n+' 张卡');renderLibrary()}).catch(()=>note('导入失败：文件不是线头的备份格式'))}
 });
 document.addEventListener('click',e=>{
   if(e.target.id==='mbg'){closeSettings();return}
   const b=e.target.closest('button,g[data-sel]');if(!b)return;const d=b.dataset,c=S.cur;
+  if(d.unpend){S.pending=S.pending.filter(x=>x!==d.unpend);keepAsk(renderLearn);return}
+  if(d.attach){if(!S.pending.includes(d.attach))S.pending.push(d.attach);keepAsk(renderLearn);return}
+  if(d.ref){c.openRef=c.openRef===d.ref?null:d.ref;render();return}
   if(d.ask){if(view()!=='learn')location.hash='learn';startSession(d.ask);return}
   if(d.root){answerRoot(d.root);return}
   if(d.pull){pull(d.pull,'');return}
@@ -581,6 +756,7 @@ document.addEventListener('click',e=>{
     case 'sX':closeSettings();break;
     case 'sT':{const n=readSettings(),m=$('#sMsg'),old=cfg;if(!n.key){m.textContent='先填入 API Key';break}cfg=n;b.disabled=true;b.textContent='测试中…';m.textContent='';
       ai('只输出 {"ok":true}').then(()=>{m.textContent='连接成功';m.style.color='var(--ok)'}).catch(err=>{m.textContent=err.message;m.style.color='var(--bad)'}).finally(()=>{cfg=old;b.disabled=false;b.textContent='测试连接'});break}
+    case 'dismissE':c.err='';if(!c.nodes.length&&c.phase==='start'){S.pending=c.docIds||[];S.cur=null;ls.del(K.draft)}render();break;
     case 'retry':if(lastAct)run(lastAct);break;
     case 'quit':case 'newB':S.cur=null;ls.del(K.draft);render();scrollTo(0,0);break;
     case 'mainB':c.at=c.nodes[0].id;c.openC=null;render();break;
